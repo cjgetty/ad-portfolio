@@ -75,6 +75,11 @@ const poster = item.kind === 'video' && item.poster
   }
   .enlarge { top: 50%; left: 50%; transform: translate(-50%, -50%); }
   .close { z-index: 1; top: .5rem; right: .5rem; }
+  .enlarge:focus-visible, .close:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #262626;
+  }
   dialog { border: 0; padding: 0; max-width: calc(100vw - 1.25rem); max-height: calc(100dvh - 1.25rem); }
   dialog::backdrop { background: rgb(255 255 255 / 98%); }
   dialog video {

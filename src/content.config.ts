@@ -6,7 +6,7 @@ const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/*.mdx' }),
   schema: ({ image }) => {
     const media = z.discriminatedUnion('kind', [
-      z.object({ kind: z.literal('image'), src: image(), alt: z.string() }),
+      z.object({ kind: z.literal('image'), src: image(), alt: z.string().trim().min(1) }),
       z.object({
         kind: z.literal('video'),
         src: z.string().min(1),
@@ -39,7 +39,7 @@ const projects = defineCollection({
       scope: z.string().optional(),
       deliverables: z.array(z.string()).optional(),
       cover: image(),
-      coverAlt: z.string(),
+      coverAlt: z.string().trim().min(1),
       tagline: z.array(z.string()).optional(),
       galleries: z.array(z.object({
         layout: z.enum(['grid', 'slideshow', 'rows']),
@@ -64,7 +64,7 @@ const site = defineCollection({
   schema: ({ image }) => z.object({
     title: z.string(),
     portrait: image(),
-    portraitAlt: z.string(),
+    portraitAlt: z.string().trim().min(1),
   }),
 });
 

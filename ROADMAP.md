@@ -11,7 +11,8 @@
 - [x] Match Japan TV's desktop and mobile quote line breaks to the live site at the reference viewport widths.
 - [x] Compare the live and local layouts at a 390 px browser viewport, reconcile gallery sizing and spacing, and verify mobile keyboard order.
 - [x] Check all five WIRED photo galleries and confirm playback starts and advances for all 14 file-based films and five YouTube embeds.
-- [ ] Review screen reader navigation, gallery image descriptions, and video captions.
+- [x] Review screen reader navigation and add descriptions for the WIRED gallery images.
+- [ ] Obtain and review accurate captions for project videos.
 - [ ] Review media ownership and obtain web-ready copies of the existing films where appropriate.
 
 ## 2. Case-study expansion
