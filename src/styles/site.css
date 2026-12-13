@@ -28,8 +28,10 @@
   --ink: #262626;
   --sans: Inter, Arial, sans-serif;
   --display: "Source Serif 4", Georgia, serif;
-  --text: .8424rem;
-  --caption: .7776rem;
+  --text: .9375rem;
+  --caption: .8125rem;
+  --title: 1.0625rem;
+  --section-heading: 1rem;
   --quote: clamp(1.65rem, 1rem + 1.5vw, 3.5rem);
   --leading: 1.2;
   --prose-leading: 1.5;
@@ -103,7 +105,7 @@ h1 { font-weight: 400; }
   padding: .65rem;
 }
 
-.panel-header h1 { min-width: 0; }
+.panel-header h1 { min-width: 0; font-size: var(--title); font-weight: 500; }
 .panel-header > a { flex: 0 0 auto; max-width: 50%; }
 
 .project-content { padding: 0 clamp(1rem, 2vw, 2rem) 1.25rem; }
@@ -128,11 +130,11 @@ h1 { font-weight: 400; }
   gap: clamp(1.5rem, 3vw, 3rem);
   margin: 2rem 0 var(--gap);
 }
-.project-details-copy { min-width: 0; max-width: 45rem; }
+.project-details-copy { min-width: 0; max-width: 56ch; }
 .project-details-copy.project-copy { width: auto; margin: 0; }
 .project-details-copy > h2:first-child { margin-top: 0; }
 .project-copy, .project-intro, .bio { line-height: var(--prose-leading); }
-.project-copy h2 { font-size: var(--caption); margin: 1.3rem 0; }
+.project-copy h2 { font-size: var(--section-heading); font-weight: 600; margin: 1.3rem 0; }
 .project-intro { max-width: 44ch; margin: 0; }
 .project-credits { min-width: 0; }
 .editorial > figure ~ figure { margin-top: 5.5rem; }
@@ -165,6 +167,8 @@ h1 { font-weight: 400; }
   :root {
     --text: 1.02375rem;
     --caption: .945rem;
+    --title: 1.125rem;
+    --section-heading: 1.0625rem;
     --quote: 2.6775rem;
     --panel-inset: 1.125rem;
     --edge: 1.75rem;
