@@ -1,0 +1,96 @@
+---
+interface Props {
+  src: string;
+}
+const { src } = Astro.props;
+---
+
+<div class="playback-feedback">
+  <p class="playback-status" role="status"></p>
+  <div class="playback-actions" hidden>
+    <button type="button">Retry video</button>
+    <a href={src}>Open video</a>
+  </div>
+</div>
+
+<script>
+  for (const feedback of document.querySelectorAll('.playback-feedback')) {
+    const video = feedback.previousElementSibling;
+    const status = feedback.querySelector('.playback-status');
+    const actions = feedback.querySelector<HTMLElement>('.playback-actions');
+    const retry = actions?.querySelector('button');
+    if (!(video instanceof HTMLVideoElement) || !status || !actions || !retry) continue;
+
+    let loadingTimer: number | undefined;
+    let stallTimer: number | undefined;
+
+    const clearFeedback = () => {
+      window.clearTimeout(loadingTimer);
+      window.clearTimeout(stallTimer);
+      loadingTimer = undefined;
+      stallTimer = undefined;
+      status.textContent = '';
+      actions.hidden = true;
+    };
+
+    const showRetry = (message: string) => {
+      clearFeedback();
+      status.textContent = message;
+      actions.hidden = false;
+    };
+
+    const waitForPlayback = () => {
+      if (video.paused || stallTimer !== undefined) return;
+      loadingTimer = window.setTimeout(() => {
+        status.textContent = 'Loading video…';
+      }, 180);
+      stallTimer = window.setTimeout(() => showRetry('Video is taking longer than expected.'), 8000);
+    };
+
+    video.addEventListener('play', waitForPlayback);
+    video.addEventListener('waiting', waitForPlayback);
+    video.addEventListener('playing', clearFeedback);
+    video.addEventListener('emptied', clearFeedback);
+    video.addEventListener('pause', () => {
+      if (actions.hidden) clearFeedback();
+    });
+    video.addEventListener('error', () => showRetry('Video couldn’t load.'));
+    if (video.error) showRetry('Video couldn’t load.');
+
+    retry.addEventListener('click', () => {
+      video.focus({ preventScroll: true });
+      clearFeedback();
+      video.load();
+      void video.play().catch((error: DOMException) => {
+        if (error.name !== 'AbortError') showRetry('Video couldn’t load.');
+      });
+    });
+  }
+</script>
+
+<style>
+  .playback-feedback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: .35rem;
+    padding: .5rem;
+    pointer-events: none;
+    color: white;
+    font-size: var(--caption);
+    text-align: center;
+  }
+  .playback-status, .playback-actions {
+    margin: 0;
+    padding: .45rem .65rem;
+    border-radius: .2rem;
+    background: rgb(0 0 0 / 85%);
+  }
+  .playback-status:empty { padding: 0; }
+  .playback-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem .65rem; pointer-events: auto; }
+  .playback-actions[hidden] { display: none; }
+  button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  button, a { text-decoration: underline; }
+</style>

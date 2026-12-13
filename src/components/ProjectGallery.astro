@@ -5,8 +5,9 @@ import type { Gallery, Media } from '../lib/projects';
 interface Props {
   gallery: Gallery;
   prioritizeFirst?: boolean;
+  playbackFeedback?: boolean;
 }
-const { gallery, prioritizeFirst = false } = Astro.props;
+const { gallery, prioritizeFirst = false, playbackFeedback = false } = Astro.props;
 const { layout, columns, items, credit } = gallery;
 const firstItem = items[0];
 const posterWidth = columns > 1 ? Math.ceil(1200 / columns) : undefined;
@@ -32,7 +33,7 @@ if (layout === 'rows') {
         {items.map((item, index) => (
           <div class:list={['slide', index === 0 && 'active']} role="group" aria-roledescription="slide"
             aria-label={`${index + 1} of ${items.length}`} aria-hidden={index !== 0}>
-            <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && index === 0} />
+            <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && index === 0} playbackFeedback={playbackFeedback} />
           </div>
         ))}
       </div>
@@ -52,7 +53,7 @@ if (layout === 'rows') {
             aria-haspopup="dialog">
             <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && item === firstItem} />
           </a>
-        ) : <div><ProjectMedia item={item} sizes={sizes} /></div>)}
+        ) : <div><ProjectMedia item={item} sizes={sizes} playbackFeedback={playbackFeedback} /></div>)}
       </div>)}
       <dialog aria-label={credit?.title ?? 'Enlarged project image'}>
         <button type="button" aria-label="Close enlarged image">×</button>
@@ -61,7 +62,8 @@ if (layout === 'rows') {
     </div>
   ) : (
     <div class="gallery" style={`--columns: ${columns}`}>
-      {items.map((item, index) => <div><ProjectMedia item={item} sizes={sizes} posterWidth={posterWidth} priority={prioritizeFirst && index === 0} /></div>)}
+      {items.map((item, index) => <div><ProjectMedia item={item} sizes={sizes} posterWidth={posterWidth}
+        priority={prioritizeFirst && index === 0} playbackFeedback={playbackFeedback} /></div>)}
     </div>
   )}
   {credit && <figcaption><a href={credit.href}><i>{credit.title}</i><br />{credit.byline}</a></figcaption>}

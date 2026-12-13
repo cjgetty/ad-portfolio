@@ -39,7 +39,7 @@ const columns = [
     const mobile = matchMedia('(max-width: 700px)');
     const columns = [...workGrid.querySelectorAll('.work-column')].map((column) => ({
       column,
-      cards: [...column.querySelectorAll<HTMLElement>('.work-card')],
+      cards: [...column.querySelectorAll<HTMLAnchorElement>('.work-card')],
     }));
     const orderedCards = columns.flatMap(({ cards }) => cards)
       .sort((a, b) => Number(a.id.slice(5)) - Number(b.id.slice(5)));
@@ -50,6 +50,37 @@ const columns = [
     }
     arrangeCards();
     mobile.addEventListener('change', arrangeCards);
+
+    if (!workGrid.closest('[inert]')) {
+      const connection = (navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }).connection;
+      const prefetched = new Set<string>();
+
+      for (const card of orderedCards) {
+        let hoverTimer: number | undefined;
+        const prefetch = () => {
+          if (connection?.saveData || connection?.effectiveType?.endsWith('2g')
+            || !navigator.onLine || prefetched.has(card.href)) return;
+
+          const link = document.createElement('link');
+          link.rel = 'prefetch';
+          if (!link.relList.supports('prefetch')) return;
+          link.href = card.href;
+          prefetched.add(card.href);
+          document.head.append(link);
+        };
+        card.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+            hoverTimer = window.setTimeout(prefetch, 120);
+          }
+        });
+        card.addEventListener('pointerleave', () => window.clearTimeout(hoverTimer));
+        card.addEventListener('focus', () => {
+          if (card.matches(':focus-visible')) prefetch();
+        });
+      }
+    }
   }
 
   const clock = document.querySelector<HTMLTimeElement>('[data-brooklyn-clock]');

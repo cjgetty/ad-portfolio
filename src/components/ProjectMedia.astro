@@ -1,14 +1,16 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import type { Media } from '../lib/projects';
+import VideoFeedback from './VideoFeedback.astro';
 
 interface Props {
   item: Media;
   sizes: string;
   posterWidth?: number;
   priority?: boolean;
+  playbackFeedback?: boolean;
 }
-const { item, sizes, posterWidth, priority = false } = Astro.props;
+const { item, sizes, posterWidth, priority = false, playbackFeedback = false } = Astro.props;
 const posterSource = item.kind === 'video' ? item.poster : undefined;
 const inlinePoster = posterSource
   ? await getImage({ src: posterSource, width: posterWidth, format: 'webp' })
@@ -32,6 +34,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
       {item.captions && <track kind="captions" src={item.captions} srclang="en" label="English" />}
       <a href={item.src}>Open video</a>
     </video>
+    {playbackFeedback && <VideoFeedback src={item.src} />}
     {!item.autoplay && (
       <noscript><a class="video-fallback" href={item.src} aria-label={`Open video: ${item.title}`}>Open video</a></noscript>
     )}
@@ -43,6 +46,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
           aria-label={item.title}>
           {item.captions && <track kind="captions" src={item.captions} srclang="en" label="English" />}
         </video>
+        {playbackFeedback && <VideoFeedback src={item.src} />}
       </dialog>
     </>}
   </div>
