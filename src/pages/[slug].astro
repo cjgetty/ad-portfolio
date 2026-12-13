@@ -37,7 +37,11 @@ const returnTo = '/#work-' + data.order;
     <a href={returnTo} data-close-panel>(Close)</a>
   </header>
   <article class:list={['project-content', !data.tagline && 'editorial']} data-project={data.slug}>
-    {data.tagline && <p class="tagline">{data.tagline.map((line) => <span>{line}</span>)}</p>}
+    {data.tagline && <p class="tagline">
+      {data.tagline.map((line) => typeof line === 'string'
+        ? <span>{line}</span>
+        : <span lang={line.lang}>{line.text}</span>)}
+    </p>}
     {!data.tagline && <div class="project-details">
       <ProjectCredits project={project} />
       <div class="project-details-copy project-copy project-intro"><Content /></div>
@@ -58,12 +62,10 @@ const returnTo = '/#work-' + data.order;
       <h2>Process</h2>
       <ProjectGallery gallery={{ layout: 'grid', columns: 2, items: data.process }} />
     </section>}
-    <footer class="project-footer">
+    <nav class="project-footer" aria-label="Project navigation">
       <a href={returnTo}>(Return to Projects)</a>
-    </footer>
-    <nav class="project-footer" aria-label="Adjacent projects">
-      {previous ? <a href={projectHref(previous)}>← {previous.data.title}</a> : <span></span>}
-      {next && <a href={projectHref(next)}>{next.data.title} →</a>}
+      {next && <a class="project-footer-side" href={projectHref(next)}>{next.data.title} →</a>}
+      {previous && <a class:list={[!next && 'project-footer-side']} href={projectHref(previous)}>← {previous.data.title}</a>}
     </nav>
   </article>
 </SiteLayout>

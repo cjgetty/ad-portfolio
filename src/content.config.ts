@@ -41,7 +41,10 @@ const projects = defineCollection({
       deliverables: z.array(z.string()).optional(),
       cover: image(),
       coverAlt: z.string().trim().min(1),
-      tagline: z.array(z.string()).optional(),
+      tagline: z.array(z.union([
+        z.string(),
+        z.object({ text: z.string(), lang: z.string().min(1) }),
+      ])).optional(),
       galleries: z.array(z.object({
         layout: z.enum(['grid', 'slideshow', 'rows']),
         columns: z.number().int().min(1).max(4),
