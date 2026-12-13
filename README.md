@@ -25,8 +25,17 @@ The development server prints its local address, normally http://localhost:4321.
 - `src/styles/site.css` holds the type, spacing, and color tokens. `src/components/` and `src/layouts/` hold the shared presentation.
 - The original grid is the backdrop on project and Information routes. Every panel has a normal link and a static URL, so links and direct navigation still work without JavaScript. Small browser scripts handle keyboard focus, Escape, slideshow controls, and Brooklyn time.
 
-## Reference and hosting
+## Reference and deployment
 
 See the [visual audit](VISUAL-AUDIT.md) and [development roadmap](ROADMAP.md). The site uses self-hosted Inter and Source Serif 4 Italic. Their webfonts and licenses live in `src/assets/fonts/`. Project films currently point to the original Cargo or YouTube media, while photography is served locally.
 
-The `site` URL in `astro.config.mjs` is used for canonical and social metadata, `sitemap.xml`, and `robots.txt`; update it if the production domain changes. When deployment is approved, Cloudflare can build the static site with `npm run build` and serve `dist/`. The project command, routes, and build output require no server adapter.
+### Deploy to Cloudflare Pages
+
+The site is static and needs no server adapter. To publish it with automatic deploys from GitHub:
+
+1. In Cloudflare, open **Workers & Pages** and create a **Pages** application connected to the `cjgetty/ad-portfolio` GitHub repository.
+2. Set the production branch to `master`, framework preset to **Astro**, build command to `npm run build`, and build output directory to `dist`.
+3. Keep the root directory as `/`. The `.node-version` file pins the build to Node.js 22.23.4.
+4. Deploy and verify the generated `*.pages.dev` address before connecting a custom domain.
+
+The `site` URL in `astro.config.mjs` is used for canonical and social metadata, `sitemap.xml`, and `robots.txt`. It currently points to `https://camerongetty.com`; update it only if the intended production domain changes. Connecting a custom domain requires a separate DNS change—do that only after the Pages deployment is verified and you're ready to switch traffic.
