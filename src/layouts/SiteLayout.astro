@@ -1,0 +1,61 @@
+---
+import PortfolioIndex from '../components/PortfolioIndex.astro';
+import { getProjects } from '../lib/projects';
+import '../styles/site.css';
+
+interface Props {
+  title?: string;
+  panel?: 'project' | 'information';
+  returnTo?: string;
+}
+const { title, panel, returnTo = '/' } = Astro.props;
+const projects = await getProjects();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Selected work by Cameron Getty, art director and photo editor based in New York." />
+    <title>{title ? title + ' | Cameron Getty' : 'Cameron Getty — Art Director'}</title>
+  </head>
+  <body class:list={[panel && 'panel-open']}>
+    <PortfolioIndex projects={projects} covered={Boolean(panel)} />
+    {panel && (
+      <div class="overlay">
+        <a class="veil" href={returnTo} tabindex="-1" aria-hidden="true"></a>
+        <section class:list={['panel', panel]} role="dialog" aria-modal="true" aria-labelledby="panel-title">
+          <slot />
+        </section>
+      </div>
+    )}
+  </body>
+</html>
+<script>
+  const panel = document.querySelector<HTMLElement>('.panel');
+  const close = panel?.querySelector<HTMLAnchorElement>('[data-close-panel]');
+  if (panel && close) {
+    close.focus({ preventScroll: true });
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) close.click();
+      if (event.key !== 'Tab') return;
+      const controls = [...panel.querySelectorAll<HTMLElement>(
+        'a[href], button, iframe, video[controls], [tabindex="0"]',
+      )].filter((element) => element.getClientRects().length > 0);
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      panel.querySelector<HTMLVideoElement>('video[data-autoplay]')?.play().catch(() => {});
+    }
+  } else if (location.hash.startsWith('#work-')) {
+    document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
+  }
+</script>

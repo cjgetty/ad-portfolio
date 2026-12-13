@@ -1,0 +1,168 @@
+---
+import ProjectMedia from './ProjectMedia.astro';
+import type { Gallery, Media } from '../lib/projects';
+
+interface Props {
+  gallery: Gallery;
+}
+const { gallery } = Astro.props;
+const { layout, columns, items, credit } = gallery;
+const sizes = layout === 'slideshow' ? '(max-width: 700px) 86vw, 70vw'
+  : layout === 'rows' ? '(max-width: 700px) 45vw, 35vw'
+  : `(max-width: 700px) ${Math.ceil(86 / columns)}vw, ${Math.ceil(70 / columns)}vw`;
+const rows: Media[][] = [];
+if (layout === 'rows') {
+  let offset = 0;
+  for (const count of gallery.rows ?? [items.length]) {
+    rows.push(items.slice(offset, offset + count));
+    offset += count;
+  }
+  if (offset < items.length) rows.push(items.slice(offset));
+}
+---
+<figure>
+  {layout === 'slideshow' ? (
+    <portfolio-slideshow aria-label={credit?.title ?? 'Project gallery'} data-autoplay={gallery.autoplay || undefined}>
+      <div class="slides" tabindex="0" aria-label="Gallery slides">
+        {items.map((item, index) => (
+          <div class:list={['slide', index === 0 && 'active']} aria-hidden={index !== 0}>
+            <ProjectMedia item={item} sizes={sizes} />
+          </div>
+        ))}
+      </div>
+      <div class="controls" hidden>
+        <button type="button" data-direction="-1" aria-label="Previous image">←</button>
+        <button type="button" data-direction="1" aria-label="Next image">→</button>
+      </div>
+      {gallery.autoplay && <button class="pause" type="button" aria-label="Pause slideshow" hidden>Ⅱ</button>}
+    </portfolio-slideshow>
+  ) : layout === 'rows' ? (
+    <div class="rows">
+      {rows.map((row) => <div class="row">
+        {row.map((item) => item.kind === 'image' ? (
+          <a class="zoom" href={item.src.src} style={`--ratio: ${item.src.width / item.src.height}`}
+            aria-label={item.alt || `Enlarge image from ${credit?.title ?? 'gallery'}`}>
+            <ProjectMedia item={item} sizes={sizes} />
+          </a>
+        ) : <div><ProjectMedia item={item} sizes={sizes} /></div>)}
+      </div>)}
+      <dialog aria-label={credit?.title ?? 'Enlarged project image'}>
+        <button type="button" aria-label="Close enlarged image">×</button>
+        <img alt="" />
+      </dialog>
+    </div>
+  ) : (
+    <div class="gallery" style={`--columns: ${columns}`}>
+      {items.map((item) => <div><ProjectMedia item={item} sizes={sizes} /></div>)}
+    </div>
+  )}
+  {credit && <figcaption><a href={credit.href}><i>{credit.title}</i><br />{credit.byline}</a></figcaption>}
+</figure>
+
+<script>
+  class PortfolioSlideshow extends HTMLElement {
+    private interval?: number;
+
+    connectedCallback() {
+      const slides = [...this.querySelectorAll<HTMLElement>('.slide')];
+      const controls = this.querySelector<HTMLElement>('.controls');
+      const pauseButton = this.querySelector<HTMLButtonElement>('.pause');
+      if (!controls || slides.length < 2) return;
+
+      let current = 0;
+      const move = (direction: number) => {
+        slides[current].classList.remove('active');
+        slides[current].setAttribute('aria-hidden', 'true');
+        current = (current + direction + slides.length) % slides.length;
+        slides[current].classList.add('active');
+        slides[current].setAttribute('aria-hidden', 'false');
+      };
+
+      controls.hidden = false;
+      for (const button of controls.querySelectorAll<HTMLButtonElement>('button')) {
+        button.onclick = () => move(Number(button.dataset.direction));
+      }
+      this.onkeydown = (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        move(event.key === 'ArrowLeft' ? -1 : 1);
+      };
+      if (!pauseButton || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      let paused = false;
+      pauseButton.hidden = false;
+      pauseButton.onclick = () => {
+        paused = !paused;
+        pauseButton.textContent = paused ? '▷' : 'Ⅱ';
+        pauseButton.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      };
+      this.interval = window.setInterval(() => {
+        const { top, bottom } = this.getBoundingClientRect();
+        if (!paused && !document.hidden && top < innerHeight && bottom > 0 && !this.matches(':hover, :focus-within')) {
+          move(1);
+        }
+      }, 5000);
+    }
+
+    disconnectedCallback() {
+      window.clearInterval(this.interval);
+    }
+  }
+
+  customElements.define('portfolio-slideshow', PortfolioSlideshow);
+
+  for (const gallery of document.querySelectorAll('.rows')) {
+    const dialog = gallery.querySelector('dialog');
+    const preview = dialog?.querySelector('img');
+    if (!dialog || !preview) continue;
+    for (const link of gallery.querySelectorAll<HTMLAnchorElement>('.zoom')) {
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        preview.src = link.href;
+        preview.alt = link.querySelector('img')?.alt || link.getAttribute('aria-label') || '';
+        dialog.showModal();
+      });
+    }
+    dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' || event.key === 'Tab') event.stopPropagation();
+    });
+  }
+</script>
+
+<style>
+  figure { margin: 0; }
+  figcaption { margin-top: 1rem; text-align: center; }
+  .gallery { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .625rem; }
+  .rows { display: grid; gap: .625rem; }
+  .row { display: flex; gap: .625rem; }
+  .zoom { flex: var(--ratio) 1 0; min-width: 0; cursor: zoom-in; }
+  portfolio-slideshow { display: block; position: relative; }
+  .slides { display: grid; align-items: center; height: clamp(36rem, 70vw, 58rem); }
+  .slide { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+  .slide.active { opacity: 1; }
+  .slide :global(img) { max-height: clamp(36rem, 70vw, 58rem); object-fit: contain; }
+  .controls:not([hidden]) {
+    display: flex; justify-content: space-between; position: absolute; inset: 50% .65rem auto;
+    transform: translateY(-50%); pointer-events: none;
+  }
+  button {
+    pointer-events: auto; border: 0; border-radius: 50%; background: rgb(87 87 87 / 35%); color: white;
+    cursor: pointer; width: 1.875rem; height: 1.875rem; font-size: 1rem;
+  }
+  button:hover, button:focus-visible { background: #4c4c4c; }
+  .pause { position: absolute; right: .65rem; bottom: .65rem; }
+  dialog { border: 0; padding: 2.5rem; max-width: 100vw; max-height: 100dvh; }
+  dialog::backdrop { background: rgb(255 255 255 / 98%); }
+  dialog img { display: block; max-width: 100%; max-height: calc(100dvh - 5rem); object-fit: contain; }
+  dialog button { position: absolute; right: .4rem; top: .4rem; }
+  @media (max-width: 700px) {
+    .slides { height: 77.6dvh; }
+    .slide :global(img) { max-height: 77.6dvh; }
+  }
+  @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+</style>

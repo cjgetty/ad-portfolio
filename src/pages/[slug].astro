@@ -1,0 +1,63 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ProjectGallery from '../components/ProjectGallery.astro';
+import ProjectCredits from '../components/ProjectCredits.astro';
+import { getProjects, projectHref, projectNumber, type Project } from '../lib/projects';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { slug: project.data.slug },
+    props: { project, previous: projects[index - 1], next: projects[index + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  previous?: Project;
+  next?: Project;
+}
+const { project, previous, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const title = data.title + ' — ' + data.client;
+const returnTo = '/#work-' + data.order;
+---
+<SiteLayout title={title} panel="project" returnTo={returnTo}>
+  <header class="panel-header">
+    <h1 id="panel-title"><span class="index-number">{projectNumber(project)}</span>{` `}{title}</h1>
+    <a href={returnTo} data-close-panel>(Close)</a>
+  </header>
+  <article class:list={['project-content', !data.tagline && 'editorial']} data-project={data.slug}>
+    {data.tagline && <p class="tagline">{data.tagline.map((line) => <span>{line}</span>)}</p>}
+    {!data.tagline && <div class="project-details">
+      <ProjectCredits project={project} />
+      <div class="project-details-copy project-copy project-intro"><Content /></div>
+    </div>}
+    {data.galleries.map((gallery) => <ProjectGallery gallery={gallery} />)}
+    {data.tagline && <div class="project-details">
+      <ProjectCredits project={project} />
+      <div class="project-details-copy project-copy">
+        <Content />
+        {(data.scope || data.deliverables?.length) && <section class="project-copy">
+          <h2>Scope and deliverables</h2>
+          {data.scope && <p>{data.scope}</p>}
+          {data.deliverables?.length && <ul>{data.deliverables.map((item) => <li>{item}</li>)}</ul>}
+        </section>}
+      </div>
+    </div>}
+    {data.process?.length && <section>
+      <h2>Process</h2>
+      <ProjectGallery gallery={{ layout: 'grid', columns: 2, items: data.process }} />
+    </section>}
+    <footer class="project-footer">
+      <a href={returnTo}>(Return to Projects)</a>
+    </footer>
+    <nav class="project-footer" aria-label="Adjacent projects">
+      {previous ? <a href={projectHref(previous)}>← {previous.data.title}</a> : <span></span>}
+      {next && <a href={projectHref(next)}>{next.data.title} →</a>}
+    </nav>
+  </article>
+</SiteLayout>

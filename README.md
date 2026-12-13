@@ -1,0 +1,32 @@
+# Cameron Getty — Portfolio
+
+A static Astro rebuild of the [current portfolio](https://camerongetty.com/). The homepage, Information panel, and six project routes share one layout. Astro generates HTML and responsive WebP images at build time, so the host only needs to serve files.
+
+## Run locally
+
+Use Node.js 22.23.4 or newer and npm 9.6.5 or newer. In PowerShell on Windows, use `npm.cmd` if your setup blocks the `npm.ps1` shim.
+
+```sh
+npm ci
+npm run dev
+npm run check
+npm run build
+npm run preview
+```
+
+The development server prints its local address, normally http://localhost:4321. Use the preview command after building to review the production output.
+
+## Edit the portfolio
+
+- `src/content/projects/` contains one MDX file per project. The fields between the opening and closing `---` lines hold the route, list position, title, client, year, cover, and gallery details. The writing below those fields is ordinary Markdown.
+- Use Markdown headings such as `## Overview`, `## My Role`, `## Creative Approach`, and `## Outcome` as copy becomes available. Optional `role`, `scope`, `deliverables`, `process`, and `credits` fields support expanded case studies. Keep each statement or credit tied to the original portfolio or owner-approved material.
+- `src/content/site/information.mdx` holds the bio and contact links. Photography lives in `src/content/images/`.
+- Every project has a credits block with client, role, and year. Add collaborators to its MDX frontmatter using `credits` entries with a `role` and a list of `names`. Use `creditSource` with a `label` and `href` when a published credit list needs attribution. Existing gallery bylines are also shown in the credits block.
+- `src/styles/site.css` holds the type, spacing, and color tokens. `src/components/` and `src/layouts/` hold the shared presentation.
+- The original grid is the backdrop on project and Information routes. Every panel has a normal link and a static URL, so links and direct navigation still work without JavaScript. Small browser scripts handle keyboard focus, Escape, slideshow controls, and Brooklyn time.
+
+## Reference and hosting
+
+See the [visual audit](VISUAL-AUDIT.md) and [development roadmap](ROADMAP.md). The site uses self-hosted Inter and Source Serif 4 Italic. Their webfonts and licenses live in `src/assets/fonts/`. Project films currently point to the original Cargo or YouTube media, while photography is served locally.
+
+When deployment is approved, Cloudflare can build the static site with `npm run build` and serve `dist/`. The project command, routes, and build output require no server adapter.

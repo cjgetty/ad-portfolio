@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const information = await getEntry('site', 'information');
+if (!information) throw new Error('Information content is missing');
+const { Content } = await render(information);
+---
+<SiteLayout title="Information" panel="information">
+  <header class="panel-header">
+    <h1 id="panel-title"><a href="/">{information.data.title}</a></h1>
+    <a href="/" data-close-panel>(Close)</a>
+  </header>
+  <div class="information-content">
+    <div class="bio"><Content /></div>
+    <Image src={information.data.portrait} alt={information.data.portraitAlt}
+      widths={[400, 650, 900, 1200]} sizes="(max-width: 700px) 92vw, 34vw" format="webp" />
+  </div>
+</SiteLayout>

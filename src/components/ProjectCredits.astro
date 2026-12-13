@@ -1,0 +1,43 @@
+---
+import type { Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { client, role, year, credits = [], creditSource, galleries } = project.data;
+const galleryBylines = [...new Set(galleries.flatMap(({ credit }) => credit ? [credit.byline] : []))];
+---
+
+<section class="project-credits" aria-label="Project credits">
+  <dl>
+    <div><dt>Company</dt><dd>{client}</dd></div>
+    {role && <div><dt>Role</dt><dd>{role}</dd></div>}
+    {credits.map((credit) => (
+      <div><dt>{credit.role}</dt><dd>{credit.names.join(', ')}</dd></div>
+    ))}
+    {galleryBylines.length > 0 && (
+      <div><dt>Photography</dt><dd>{galleryBylines.join(', ')}</dd></div>
+    )}
+    <div><dt>Year</dt><dd>{year}</dd></div>
+  </dl>
+  {creditSource && <a class="credit-source" href={creditSource.href}>{creditSource.label}</a>}
+</section>
+
+<style>
+  dl { display: grid; gap: .95rem; margin: 0; }
+  dt {
+    margin-bottom: .15rem;
+    color: #595959;
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+  }
+  dd { margin: 0; font-weight: 650; }
+  .credit-source { display: inline-block; margin-top: .85rem; text-decoration: underline; }
+  @media (max-width: 700px) {
+    dl { gap: 1rem; }
+  }
+</style>

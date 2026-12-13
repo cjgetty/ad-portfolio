@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import { projectHref, projectNumber, type Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  covered: boolean;
+}
+const { projects, covered } = Astro.props;
+// The live grid uses independently stacked columns.
+const columns = [
+  projects.filter(({ data }) => [1, 5, 6].includes(data.order)),
+  projects.filter(({ data }) => ![1, 5, 6].includes(data.order)),
+];
+---
+<div class="site" inert={covered}>
+  <header class="site-header">
+    <a href="/">Cameron Getty</a>
+    <a href="/information">Information</a>
+  </header>
+  <main class="work-grid" aria-label="Selected projects">
+    {columns.map((column) => <div class="work-column">
+      {column.map((project) => <a class="work-card" href={projectHref(project)}
+        id={'work-' + project.data.order} style={`--order: ${project.data.order}`}>
+        <figure>
+          <Image src={project.data.cover} alt={project.data.coverAlt} widths={[360, 600, 900, 1200, 1500]}
+            sizes="(max-width: 700px) 94vw, 47vw" format="webp"
+            loading={project.data.order <= 2 ? 'eager' : 'lazy'} />
+          <figcaption><span>{projectNumber(project)}</span> {project.data.title} — {project.data.client}</figcaption>
+        </figure>
+      </a>)}
+    </div>)}
+  </main>
+  <footer class="site-footer">Brooklyn, NY / <time data-brooklyn-clock></time></footer>
+</div>
+<script>
+  const workGrid = document.querySelector('.work-grid');
+  if (workGrid) {
+    const mobile = matchMedia('(max-width: 700px)');
+    const columns = [...workGrid.querySelectorAll('.work-column')].map((column) => ({
+      column,
+      cards: [...column.querySelectorAll<HTMLElement>('.work-card')],
+    }));
+    const orderedCards = columns.flatMap(({ cards }) => cards)
+      .sort((a, b) => Number(a.id.slice(5)) - Number(b.id.slice(5)));
+
+    function arrangeCards() {
+      if (mobile.matches) workGrid?.append(...orderedCards);
+      else for (const { column, cards } of columns) column.append(...cards);
+    }
+    arrangeCards();
+    mobile.addEventListener('change', arrangeCards);
+  }
+
+  const clock = document.querySelector<HTMLTimeElement>('[data-brooklyn-clock]');
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  function renderClock() {
+    if (!clock) return;
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = formatter.format(now).replace(' at ', ' ');
+  }
+
+  if (clock) {
+    renderClock();
+    setInterval(renderClock, 15_000);
+  }
+</script>
