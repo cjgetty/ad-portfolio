@@ -25,7 +25,7 @@ const columns = [
         <figure>
           <Image src={project.data.cover} alt={project.data.coverAlt} widths={[360, 600, 900, 1200, 1500]}
             sizes="(max-width: 700px) 94vw, 47vw" format="webp"
-            loading={project.data.order <= 2 ? 'eager' : 'lazy'} />
+            loading={project.data.order <= 2 ? 'eager' : 'lazy'} fetchpriority={covered ? 'low' : undefined} />
           <figcaption><span>{projectNumber(project)}</span> {project.data.title} — {project.data.client}</figcaption>
         </figure>
       </a>)}

@@ -42,7 +42,7 @@ const returnTo = '/#work-' + data.order;
         ? <span>{line}</span>
         : <span lang={line.lang}>{line.text}</span>)}
     </p>}
-    {data.galleries.map((gallery) => <ProjectGallery gallery={gallery} />)}
+    {data.galleries.map((gallery, index) => <ProjectGallery gallery={gallery} prioritizeFirst={index === 0} />)}
     <div class="project-details">
       <ProjectCredits project={project} />
       <div class="project-details-copy project-copy">

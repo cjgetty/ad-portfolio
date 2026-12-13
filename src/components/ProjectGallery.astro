@@ -4,9 +4,11 @@ import type { Gallery, Media } from '../lib/projects';
 
 interface Props {
   gallery: Gallery;
+  prioritizeFirst?: boolean;
 }
-const { gallery } = Astro.props;
+const { gallery, prioritizeFirst = false } = Astro.props;
 const { layout, columns, items, credit } = gallery;
+const firstItem = items[0];
 const posterWidth = columns > 1 ? Math.ceil(1200 / columns) : undefined;
 const sizes = layout === 'slideshow' ? '(max-width: 700px) 86vw, 70vw'
   : layout === 'rows' ? '(max-width: 700px) 45vw, 35vw'
@@ -30,7 +32,7 @@ if (layout === 'rows') {
         {items.map((item, index) => (
           <div class:list={['slide', index === 0 && 'active']} role="group" aria-roledescription="slide"
             aria-label={`${index + 1} of ${items.length}`} aria-hidden={index !== 0}>
-            <ProjectMedia item={item} sizes={sizes} />
+            <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && index === 0} />
           </div>
         ))}
       </div>
@@ -48,7 +50,7 @@ if (layout === 'rows') {
           <a class="zoom" href={item.src.src} style={`--ratio: ${item.src.width / item.src.height}`}
             aria-label={item.alt ? `Enlarge image: ${item.alt}` : `Enlarge image from ${credit?.title ?? 'gallery'}`}
             aria-haspopup="dialog">
-            <ProjectMedia item={item} sizes={sizes} />
+            <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && item === firstItem} />
           </a>
         ) : <div><ProjectMedia item={item} sizes={sizes} /></div>)}
       </div>)}
@@ -59,7 +61,7 @@ if (layout === 'rows') {
     </div>
   ) : (
     <div class="gallery" style={`--columns: ${columns}`}>
-      {items.map((item) => <div><ProjectMedia item={item} sizes={sizes} posterWidth={posterWidth} /></div>)}
+      {items.map((item, index) => <div><ProjectMedia item={item} sizes={sizes} posterWidth={posterWidth} priority={prioritizeFirst && index === 0} /></div>)}
     </div>
   )}
   {credit && <figcaption><a href={credit.href}><i>{credit.title}</i><br />{credit.byline}</a></figcaption>}

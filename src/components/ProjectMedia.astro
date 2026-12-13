@@ -6,8 +6,9 @@ interface Props {
   item: Media;
   sizes: string;
   posterWidth?: number;
+  priority?: boolean;
 }
-const { item, sizes, posterWidth } = Astro.props;
+const { item, sizes, posterWidth, priority = false } = Astro.props;
 const posterSource = item.kind === 'video' ? item.poster : undefined;
 const inlinePoster = posterSource
   ? await getImage({ src: posterSource, width: posterWidth, format: 'webp' })
@@ -18,12 +19,13 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
 ---
 {item.kind === 'image' && (
   <Image src={item.src} alt={item.alt} widths={[360, 600, 900, 1200, 1500]} sizes={sizes} format="webp"
-    loading="lazy" decoding="async" />
+    loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'low'} decoding="async" />
 )}
 {item.kind === 'video' && (
   <div class="video">
-    <video src={item.autoplay ? item.src : undefined} poster={item.autoplay ? inlinePoster?.src : undefined}
-      data-src={!item.autoplay ? item.src : undefined} data-poster={!item.autoplay ? inlinePoster?.src : undefined}
+    {priority && inlinePoster && <link rel="preload" as="image" href={inlinePoster.src} fetchpriority="high" />}
+    <video src={item.autoplay ? item.src : undefined} poster={item.autoplay || priority ? inlinePoster?.src : undefined}
+      data-src={!item.autoplay ? item.src : undefined} data-poster={!item.autoplay && !priority ? inlinePoster?.src : undefined}
       width={item.width} height={item.height} aria-label={item.title}
       controls playsinline muted={item.muted || item.autoplay} loop={item.loop}
       preload={item.autoplay ? 'auto' : 'none'} data-autoplay={item.autoplay || undefined}>

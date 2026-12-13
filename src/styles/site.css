@@ -85,7 +85,7 @@ h1 { font-weight: 400; }
 
 .panel-open { overflow: hidden; }
 .overlay, .veil { position: fixed; inset: 0; }
-.veil { background: rgb(255 255 255 / 92%); }
+.veil { background: rgb(255 255 255 / 92%); view-transition-name: portfolio-veil; }
 .panel {
   position: fixed;
   inset: 0 0 0 var(--panel-inset);
@@ -93,9 +93,21 @@ h1 { font-weight: 400; }
   overscroll-behavior: contain;
   background: var(--paper);
   box-shadow: -6px 0 24px rgb(0 0 0 / 5%);
-  animation: panel-in 260ms ease-out;
+  view-transition-name: portfolio-panel;
 }
-@keyframes panel-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawer-in { from { transform: translateX(calc(100% + 24px)); } }
+@keyframes drawer-out { to { transform: translateX(calc(100% + 24px)); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+::view-transition-group(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-group(portfolio-veil),
+::view-transition-group(portfolio-panel) { animation-duration: 220ms; }
+::view-transition-old(portfolio-panel) { animation: drawer-out 180ms ease-in both; }
+::view-transition-new(portfolio-panel) { animation: drawer-in 220ms cubic-bezier(.2, .75, .25, 1) both; }
 
 .panel-header {
   display: flex;
@@ -221,7 +233,3 @@ h1 { font-weight: 400; }
 }
 
 .project-copy a { text-decoration: underline; }
-
-@media (prefers-reduced-motion: reduce) {
-  .panel { animation: none; }
-}
