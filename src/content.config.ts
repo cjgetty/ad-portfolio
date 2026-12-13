@@ -55,7 +55,10 @@ const projects = defineCollection({
         role: z.string().trim().min(1),
         names: z.array(z.string().trim().min(1)).min(1),
       })).optional(),
-      creditSource: z.object({ label: z.string(), href: z.url() }).optional(),
+      creditSource: z.union([
+        z.object({ label: z.string(), href: z.url() }),
+        z.array(z.object({ label: z.string(), href: z.url() })),
+      ]).optional(),
     });
   },
 });

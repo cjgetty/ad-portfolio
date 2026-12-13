@@ -17,6 +17,8 @@
 
 ## 2. Case-study expansion
 
+- [ ] Collect detailed, approved collaborator names and roles for Japan TV, How-To, and Guest Favorites. Confirm film-specific credits where teams differ. [Carlos Perez’s How-To Japan page](https://www.carlospereznewwork.com/project/japan-winter) is a starting point for the Japan films.
+
 - [ ] Collect owner-approved responsibilities, creative decisions, deliverables, process imagery, credits, and outcome wording for each project.
 - [ ] Add the approved material using the existing MDX structure. Review one case study before extending the format across the portfolio.
 

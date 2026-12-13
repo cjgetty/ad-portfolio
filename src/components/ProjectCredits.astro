@@ -7,6 +7,7 @@ interface Props {
 
 const { project } = Astro.props;
 const { client, role, year, credits = [], creditSource, galleries } = project.data;
+const creditSources = creditSource ? [creditSource].flat() : [];
 const galleryBylines = [...new Set(galleries.flatMap(({ credit }) => credit ? [credit.byline] : []))];
 ---
 
@@ -22,7 +23,11 @@ const galleryBylines = [...new Set(galleries.flatMap(({ credit }) => credit ? [c
     )}
     <div><dt>Year</dt><dd>{year}</dd></div>
   </dl>
-  {creditSource && <a class="credit-source" href={creditSource.href}>{creditSource.label}</a>}
+  {creditSources.length > 0 && (
+    creditSources.map(({ href, label }) => (
+      <a class="credit-source" href={href}>{label}</a>
+    ))
+  )}
 </section>
 
 <style>
@@ -37,6 +42,7 @@ const galleryBylines = [...new Set(galleries.flatMap(({ credit }) => credit ? [c
   }
   dd { margin: 0; font-weight: 650; }
   .credit-source { display: inline-block; margin-top: .85rem; text-decoration: underline; }
+  .credit-source + .credit-source { margin-inline-start: 1rem; }
   @media (max-width: 700px) {
     dl { gap: 1rem; }
     dt { font-size: .75rem; }
