@@ -18,7 +18,7 @@ The development server prints its local address, normally http://localhost:4321.
 
 ## Edit the portfolio
 
-- `src/content/projects/` contains one MDX file per project. The fields between the opening and closing `---` lines hold the route, list position, title, client, year, cover, and gallery details. Add concise descriptions for cover and gallery images; blank descriptions fail content validation. The writing below those fields is ordinary Markdown.
+- `src/content/projects/` contains one MDX file per project. The fields between the opening and closing `---` lines hold the route, list position, title, client, SEO description, year, cover, and gallery details. Add concise descriptions for cover and gallery images; blank descriptions fail content validation. The writing below those fields is ordinary Markdown.
 - Use Markdown headings such as `## Overview`, `## My Role`, `## Creative Approach`, and `## Outcome` as copy becomes available. Optional `role`, `scope`, `deliverables`, `process`, and `credits` fields support expanded case studies. Keep each statement or credit tied to the original portfolio or owner-approved material.
 - `src/content/site/information.mdx` holds the bio and contact links. Photography lives in `src/content/images/`.
 - Every project has a credits block with client, role, and year. Add collaborators to its MDX frontmatter using `credits` entries with a `role` and a list of `names`. Use `creditSource` with a `label` and `href` when a published credit list needs attribution. Existing gallery bylines are also shown in the credits block.
@@ -29,4 +29,4 @@ The development server prints its local address, normally http://localhost:4321.
 
 See the [visual audit](VISUAL-AUDIT.md) and [development roadmap](ROADMAP.md). The site uses self-hosted Inter and Source Serif 4 Italic. Their webfonts and licenses live in `src/assets/fonts/`. Project films currently point to the original Cargo or YouTube media, while photography is served locally.
 
-When deployment is approved, Cloudflare can build the static site with `npm run build` and serve `dist/`. The project command, routes, and build output require no server adapter.
+The `site` URL in `astro.config.mjs` is used for canonical and social metadata, `sitemap.xml`, and `robots.txt`; update it if the production domain changes. When deployment is approved, Cloudflare can build the static site with `npm run build` and serve `dist/`. The project command, routes, and build output require no server adapter.

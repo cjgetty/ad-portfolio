@@ -34,6 +34,7 @@ const projects = defineCollection({
       order: z.number().int().positive(),
       title: z.string(),
       client: z.string(),
+      description: z.string().trim().min(1),
       year: z.string(),
       role: z.string().optional(),
       scope: z.string().optional(),

@@ -1,23 +1,80 @@
 ---
+import { getImage } from 'astro:assets';
 import PortfolioIndex from '../components/PortfolioIndex.astro';
 import { getProjects } from '../lib/projects';
+import type { Project } from '../lib/projects';
 import '../styles/site.css';
 
 interface Props {
   title?: string;
+  description?: string;
+  socialImage?: Project['data']['cover'];
+  socialImageAlt?: string;
   panel?: 'project' | 'information';
   returnTo?: string;
 }
-const { title, panel, returnTo = '/' } = Astro.props;
+const {
+  title,
+  description = 'Selected work by Cameron Getty, a New York-based art director and photo editor working across campaigns and editorial photography.',
+  socialImage,
+  socialImageAlt,
+  panel,
+  returnTo = '/',
+} = Astro.props;
 const projects = await getProjects();
+const siteUrl = Astro.site ?? new URL('https://camerongetty.com');
+const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonicalUrl = new URL(canonicalPath, siteUrl);
+const socialImageSource = socialImage ?? projects[0]?.data.cover;
+const socialImageOutput = socialImageSource
+  ? await getImage({ src: socialImageSource, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })
+  : undefined;
+const socialImageUrl = socialImageOutput ? new URL(socialImageOutput.src, siteUrl).href : undefined;
+const resolvedSocialImageAlt = socialImageAlt ?? projects[0]?.data.coverAlt;
+const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Director';
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Selected work by Cameron Getty, art director and photo editor based in New York." />
-    <title>{title ? title + ' | Cameron Getty' : 'Cameron Getty — Art Director'}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <meta property="og:type" content={panel === 'project' ? 'article' : 'website'} />
+    <meta property="og:site_name" content="Cameron Getty" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    {socialImageUrl && <meta property="og:image" content={socialImageUrl} />}
+    {resolvedSocialImageAlt && <meta property="og:image:alt" content={resolvedSocialImageAlt} />}
+    <meta name="twitter:card" content={socialImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {socialImageUrl && <meta name="twitter:image" content={socialImageUrl} />}
+    {resolvedSocialImageAlt && <meta name="twitter:image:alt" content={resolvedSocialImageAlt} />}
+    <title>{pageTitle}</title>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Person',
+          '@id': `${siteUrl.href}#person`,
+          name: 'Cameron Getty',
+          url: siteUrl.href,
+          jobTitle: 'Art Director and Photo Editor',
+          address: { '@type': 'PostalAddress', addressLocality: 'New York', addressCountry: 'US' },
+          sameAs: ['https://instagram.com/cameronjgetty'],
+        },
+        {
+          '@type': 'WebSite',
+          '@id': `${siteUrl.href}#website`,
+          url: siteUrl.href,
+          name: 'Cameron Getty',
+          publisher: { '@id': `${siteUrl.href}#person` },
+          inLanguage: 'en',
+        },
+      ],
+    })} />
   </head>
   <body class:list={[panel && 'panel-open']}>
     <PortfolioIndex projects={projects} covered={Boolean(panel)} />

@@ -7,7 +7,12 @@ const information = await getEntry('site', 'information');
 if (!information) throw new Error('Information content is missing');
 const { Content } = await render(information);
 ---
-<SiteLayout title="Information" panel="information">
+<SiteLayout
+  title="Art Director and Photo Editor"
+  description="New York-based art director and photo editor Cameron Getty is a Photo Art Director at Airbnb and previously worked across editorial visuals at WIRED."
+  socialImage={information.data.portrait}
+  socialImageAlt={information.data.portraitAlt}
+  panel="information">
   <header class="panel-header">
     <h1 id="panel-title"><a href="/">{information.data.title}</a></h1>
     <a href="/" data-close-panel>(Close)</a>

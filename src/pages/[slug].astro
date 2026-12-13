@@ -25,7 +25,13 @@ const { Content } = await render(project);
 const title = data.title + ' — ' + data.client;
 const returnTo = '/#work-' + data.order;
 ---
-<SiteLayout title={title} panel="project" returnTo={returnTo}>
+<SiteLayout
+  title={title}
+  description={data.description}
+  socialImage={data.cover}
+  socialImageAlt={data.coverAlt}
+  panel="project"
+  returnTo={returnTo}>
   <header class="panel-header">
     <h1 id="panel-title"><span class="index-number">{projectNumber(project)}</span>{` `}{title}</h1>
     <a href={returnTo} data-close-panel>(Close)</a>
