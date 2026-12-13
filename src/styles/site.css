@@ -57,7 +57,15 @@ figure, h1 { margin: 0; }
 h1, h2 { font-size: inherit; }
 h1 { font-weight: 400; }
 
-.site { padding-inline: var(--edge); }
+.site {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+
+@media (min-width: 1000px) {
+  .site { width: min(60vw, 80rem); }
+}
 
 .site-header {
   display: flex;
@@ -173,6 +181,7 @@ h1 { font-weight: 400; }
     --panel-inset: 1.125rem;
     --edge: 1.75rem;
   }
+  .site { width: 100%; }
   .site-header { padding-bottom: 2.9rem; }
   .work-grid { display: flex; flex-direction: column; gap: .6rem; }
   .work-column { display: contents; }
