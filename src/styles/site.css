@@ -35,7 +35,7 @@
   --quote: clamp(1.65rem, 1rem + 1.5vw, 3.5rem);
   --leading: 1.2;
   --prose-leading: 1.5;
-  --edge: clamp(1rem, 2.45vw, 3rem);
+  --edge: clamp(1rem, 1.8vw, 2rem);
   --gap: clamp(1.25rem, 3.28vw, 4.5rem);
   --panel-inset: 26.5%;
 }
