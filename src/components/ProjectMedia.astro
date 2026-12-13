@@ -12,12 +12,16 @@ const poster = item.kind === 'video' && item.poster
   : undefined;
 ---
 {item.kind === 'image' && (
-  <Image src={item.src} alt={item.alt} widths={[360, 600, 900, 1200, 1500]} sizes={sizes} format="webp" />
+  <Image src={item.src} alt={item.alt} widths={[360, 600, 900, 1200, 1500]} sizes={sizes} format="webp"
+    loading="lazy" decoding="async" />
 )}
 {item.kind === 'video' && (
   <div class="video">
-    <video src={item.src} poster={poster?.src} width={item.width} height={item.height} aria-label={item.title}
-      controls playsinline muted={item.muted || item.autoplay} loop={item.loop} preload="metadata" data-autoplay={item.autoplay || undefined}>
+    <video src={item.autoplay ? item.src : undefined} poster={item.autoplay ? poster?.src : undefined}
+      data-src={!item.autoplay ? item.src : undefined} data-poster={!item.autoplay ? poster?.src : undefined}
+      width={item.width} height={item.height} aria-label={item.title}
+      controls playsinline muted={item.muted || item.autoplay} loop={item.loop}
+      preload={item.autoplay ? 'auto' : 'none'} data-autoplay={item.autoplay || undefined}>
       {item.captions && <track kind="captions" src={item.captions} srclang="en" label="English" />}
       <a href={item.src}>Open video</a>
     </video>
@@ -25,7 +29,7 @@ const poster = item.kind === 'video' && item.poster
       <button type="button" class="enlarge" aria-label={`Enlarge video: ${item.title}`} hidden>▶</button>
       <dialog aria-label={item.title}>
         <button type="button" class="close" aria-label="Close enlarged video">×</button>
-        <video controls playsinline muted={item.muted} poster={poster?.src} width={item.width} height={item.height}
+        <video controls playsinline muted={item.muted} data-poster={poster?.src} width={item.width} height={item.height}
           aria-label={item.title}>
           {item.captions && <track kind="captions" src={item.captions} srclang="en" label="English" />}
         </video>
@@ -39,6 +43,29 @@ const poster = item.kind === 'video' && item.poster
 )}
 
 <script>
+  const loadDeferredVideo = (video: HTMLVideoElement) => {
+    if (!video.dataset.src) return;
+    video.src = video.dataset.src;
+    if (video.dataset.poster) video.poster = video.dataset.poster;
+    delete video.dataset.src;
+    delete video.dataset.poster;
+  };
+
+  const deferredVideos = document.querySelectorAll<HTMLVideoElement>('video[data-src]');
+  if ('IntersectionObserver' in window) {
+    const videoObserver = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (!(entry.target instanceof HTMLVideoElement)) continue;
+        loadDeferredVideo(entry.target);
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '100px' });
+    deferredVideos.forEach((video) => videoObserver.observe(video));
+  } else {
+    deferredVideos.forEach(loadDeferredVideo);
+  }
+
   for (const container of document.querySelectorAll('.video')) {
     const inlineVideo = container.querySelector('video');
     const opener = container.querySelector<HTMLButtonElement>('.enlarge');
@@ -48,8 +75,13 @@ const poster = item.kind === 'video' && item.poster
 
     opener.hidden = false;
     opener.addEventListener('click', () => {
+      loadDeferredVideo(inlineVideo);
       inlineVideo.pause();
-      enlargedVideo.src = inlineVideo.src;
+      if (enlargedVideo.dataset.poster) {
+        enlargedVideo.poster = enlargedVideo.dataset.poster;
+        delete enlargedVideo.dataset.poster;
+      }
+      enlargedVideo.src = inlineVideo.currentSrc || inlineVideo.src;
       dialog.showModal();
       enlargedVideo.play().catch(() => {});
     });
