@@ -42,12 +42,8 @@ const returnTo = '/#work-' + data.order;
         ? <span>{line}</span>
         : <span lang={line.lang}>{line.text}</span>)}
     </p>}
-    {!data.tagline && <div class="project-details">
-      <ProjectCredits project={project} />
-      <div class="project-details-copy project-copy project-intro"><Content /></div>
-    </div>}
     {data.galleries.map((gallery) => <ProjectGallery gallery={gallery} />)}
-    {data.tagline && <div class="project-details">
+    <div class="project-details">
       <ProjectCredits project={project} />
       <div class="project-details-copy project-copy">
         <Content />
@@ -57,7 +53,7 @@ const returnTo = '/#work-' + data.order;
           {data.deliverables?.length && <ul>{data.deliverables.map((item) => <li>{item}</li>)}</ul>}
         </section>}
       </div>
-    </div>}
+    </div>
     {data.process?.length && <section>
       <h2>Process</h2>
       <ProjectGallery gallery={{ layout: 'grid', columns: 2, items: data.process }} />

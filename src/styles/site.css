@@ -133,9 +133,8 @@ h1 { font-weight: 400; }
 .project-details-copy { min-width: 0; max-width: 56ch; }
 .project-details-copy.project-copy { width: auto; margin: 0; }
 .project-details-copy > h2:first-child { margin-top: 0; }
-.project-copy, .project-intro, .bio { line-height: var(--prose-leading); }
+.project-copy, .bio { line-height: var(--prose-leading); }
 .project-copy h2 { font-size: var(--section-heading); font-weight: 600; margin: 1.3rem 0; }
-.project-intro { max-width: 44ch; margin: 0; }
 .project-credits { min-width: 0; }
 .editorial > figure ~ figure { margin-top: 5.5rem; }
 
@@ -208,9 +207,8 @@ h1 { font-weight: 400; }
   .project-content > figure ~ figure { margin-top: 1.25rem; }
   .project-details { grid-template-columns: minmax(0, 1fr); gap: 2rem; margin: 1.5rem 0 2.25rem; }
   .project-content { padding-inline: 1rem; }
-  .project-copy, .project-intro { width: 100%; max-width: 45rem; margin-inline: auto; }
+  .project-copy { width: 100%; max-width: 45rem; margin-inline: auto; }
   .project-details-copy.project-copy { width: 100%; margin-inline: auto; }
-  .project-details-copy.project-intro { max-width: 44ch; margin-inline: auto; }
   .editorial > figure ~ figure { margin-top: 3.75rem; }
   .editorial > figure:last-of-type { margin-top: 5rem; }
   .information-content { display: block; }
@@ -222,7 +220,7 @@ h1 { font-weight: 400; }
   .project-content[data-project="how-to"] .gallery { grid-template-columns: minmax(0, 1fr); }
 }
 
-.project-intro a { text-decoration: underline; }
+.project-copy a { text-decoration: underline; }
 
 @media (prefers-reduced-motion: reduce) {
   .panel { animation: none; }
