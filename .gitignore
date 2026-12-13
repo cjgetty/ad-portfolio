@@ -3,3 +3,4 @@ dist/
 .astro/
 .reference/
 /public/fonts/*.woff2
+.media-originals/

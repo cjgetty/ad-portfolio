@@ -27,7 +27,13 @@ The development server prints its local address, normally http://localhost:4321.
 
 ## Reference and deployment
 
-See the [visual audit](VISUAL-AUDIT.md) and [development roadmap](ROADMAP.md). The site uses self-hosted Inter and Source Serif 4 Italic. Their webfonts and licenses live in `src/assets/fonts/`. Project films currently point to the original Cargo or YouTube media, while photography is served locally.
+See the [visual audit](VISUAL-AUDIT.md) and [development roadmap](ROADMAP.md). The site uses self-hosted Inter and Source Serif 4 Italic. Their webfonts and licenses live in `src/assets/fonts/`.
+
+### Project media
+
+Photography and posters are built from `src/content/images/`. Japan TV, How-To, and Guest Favorites use same-origin MP4 files in `public/media/`. The original Cargo downloads are backed up locally in the Git-ignored `.media-originals/` folder.
+
+For new films, export H.264 MP4 with AAC audio and enable fast start so playback can begin before the entire file downloads. Keep each file below the [Cloudflare Pages asset limit](https://developers.cloudflare.com/pages/platform/limits/#file-size) of 25 MiB and reference it in the project MDX with a `/media/` URL. The World is Meant to Meet and the four Experiences films still use YouTube embeds pending source files.
 
 ### Deploy to Cloudflare Pages
 

@@ -13,7 +13,9 @@
 - [x] Check all five WIRED photo galleries and confirm playback starts and advances for all 14 file-based films and five YouTube embeds.
 - [x] Review screen reader navigation and add descriptions for the WIRED gallery images.
 - [ ] Obtain and review accurate captions for project videos.
-- [ ] Review media ownership and obtain web-ready copies of the existing films where appropriate.
+- [x] Back up the Cargo films and prepare same-origin MP4s for Japan TV, How-To, and Guest Favorites.
+- [ ] Obtain source files for the World Cup spot and four Experiences films and replace their YouTube embeds.
+- [ ] With approval, publish the migrated media and verify playback on the live site before retiring Cargo.
 
 ## 2. Case-study expansion
 
