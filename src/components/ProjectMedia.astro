@@ -11,6 +11,8 @@ interface Props {
   playbackFeedback?: boolean;
 }
 const { item, sizes, posterWidth, priority = false, playbackFeedback = false } = Astro.props;
+const tracks = item.kind === 'video' ? item.tracks ?? [] : [];
+const defaultTrack = tracks.find(({ lang }) => lang === 'en') ?? tracks[0];
 const posterSource = item.kind === 'video' ? item.poster : undefined;
 const inlinePoster = posterSource
   ? await getImage({ src: posterSource, width: posterWidth, format: 'webp' })
@@ -31,7 +33,8 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
       width={item.width} height={item.height} aria-label={item.title}
       controls playsinline muted={item.muted || item.autoplay} loop={item.loop}
       preload={item.autoplay ? 'auto' : 'none'} data-autoplay={item.autoplay || undefined}>
-      {item.tracks?.map(({ kind, src, lang, label }) => <track {kind} {src} srclang={lang} {label} />)}
+      {tracks.map((track) => <track kind={track.kind} src={track.src} srclang={track.lang}
+        label={track.label} default={track === defaultTrack} />)}
       <a href={item.src}>Open video</a>
     </video>
     {playbackFeedback && <VideoFeedback src={item.src} />}
@@ -44,7 +47,8 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
         <button type="button" class="close" aria-label="Close enlarged video">×</button>
         <video controls playsinline muted={item.muted} data-poster={enlargedPoster?.src} width={item.width} height={item.height}
           aria-label={item.title}>
-          {item.tracks?.map(({ kind, src, lang, label }) => <track {kind} {src} srclang={lang} {label} />)}
+          {tracks.map((track) => <track kind={track.kind} src={track.src} srclang={track.lang}
+            label={track.label} default={track === defaultTrack} />)}
         </video>
         {playbackFeedback && <VideoFeedback src={item.src} />}
       </dialog>
