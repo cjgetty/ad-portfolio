@@ -31,7 +31,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
       width={item.width} height={item.height} aria-label={item.title}
       controls playsinline muted={item.muted || item.autoplay} loop={item.loop}
       preload={item.autoplay ? 'auto' : 'none'} data-autoplay={item.autoplay || undefined}>
-      {item.captions && <track kind="captions" src={item.captions} srclang="en" label="English" />}
+      {item.tracks?.map(({ kind, src, lang, label }) => <track {kind} {src} srclang={lang} {label} />)}
       <a href={item.src}>Open video</a>
     </video>
     {playbackFeedback && <VideoFeedback src={item.src} />}
@@ -44,7 +44,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
         <button type="button" class="close" aria-label="Close enlarged video">×</button>
         <video controls playsinline muted={item.muted} data-poster={enlargedPoster?.src} width={item.width} height={item.height}
           aria-label={item.title}>
-          {item.captions && <track kind="captions" src={item.captions} srclang="en" label="English" />}
+          {item.tracks?.map(({ kind, src, lang, label }) => <track {kind} {src} srclang={lang} {label} />)}
         </video>
         {playbackFeedback && <VideoFeedback src={item.src} />}
       </dialog>

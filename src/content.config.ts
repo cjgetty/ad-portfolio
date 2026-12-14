@@ -18,7 +18,12 @@ const projects = defineCollection({
         muted: z.boolean().optional(),
         enlarge: z.boolean().optional(),
         poster: image().optional(),
-        captions: z.string().optional(),
+        tracks: z.array(z.object({
+          kind: z.enum(['captions', 'subtitles']),
+          src: z.string().min(1),
+          lang: z.string().min(1),
+          label: z.string().min(1),
+        })).optional(),
       }),
       z.object({
         kind: z.literal('youtube'),
