@@ -84,7 +84,7 @@ h1 { font-weight: 400; }
 .site-footer { margin-top: var(--gap); padding-bottom: var(--edge); font-size: var(--caption); font-weight: 450; }
 
 .panel-open { overflow: hidden; }
-.panel-open .site { overflow-anchor: none; }
+.panel-open .site, .site[data-restored-scroll] { overflow-anchor: none; }
 .overlay, .veil { position: fixed; inset: 0; }
 .veil { background: rgb(255 255 255 / 92%); view-transition-name: portfolio-veil; }
 .panel {

@@ -75,6 +75,65 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
         },
       ],
     })} />
+    <script is:inline>
+      {
+        // Register before the first render, even when page modules are still loading.
+        const scrollKey = 'portfolio-backdrop-scroll';
+        let backdropTop;
+        let returnHash;
+
+        window.addEventListener('pageswap', (event) => {
+          const activation = event.activation;
+          const destination = activation?.entry.url;
+          if (activation?.navigationType !== 'push' || !destination) return;
+          const url = new URL(destination);
+          if (url.origin !== location.origin || (url.pathname === '/' && backdropTop === undefined)) return;
+
+          try {
+            sessionStorage.setItem(scrollKey, JSON.stringify({
+              from: location.href,
+              to: destination,
+              top: backdropTop ?? window.scrollY,
+              hash: url.pathname === '/' ? returnHash : undefined,
+            }));
+          } catch {
+            // Navigation still works when browser storage is unavailable.
+          }
+        });
+
+        const restoreBackdrop = () => {
+          const activation = window.navigation?.activation;
+          if (activation?.navigationType !== 'push') return;
+
+          try {
+            const saved = sessionStorage.getItem(scrollKey);
+            if (!saved || !document.querySelector('.site')) return;
+            sessionStorage.removeItem(scrollKey);
+            const { from, to, top, hash } = JSON.parse(saved);
+            if (document.referrer && activation.from?.url === from && location.href === to && Number.isFinite(top)) {
+              const panel = document.querySelector('.panel');
+              returnHash = panel?.querySelector('[data-close-panel]')?.hash;
+              document.querySelector('.site')?.setAttribute('data-restored-scroll', '');
+              window.scrollTo({ top, behavior: 'instant' });
+              if (panel) backdropTop = top;
+              if (panel && returnHash) {
+                // A real fragment navigation can scroll again after pagereveal.
+                for (const link of document.querySelectorAll('.overlay a[href^="/#work-"]')) {
+                  link.href = '/';
+                }
+              } else if (!panel && typeof hash === 'string' && /^#work-\d+$/.test(hash)) {
+                history.replaceState(history.state, '', hash);
+                document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
+              }
+            }
+          } catch {
+            // The panel can open with the default backdrop position.
+          }
+        };
+        window.addEventListener('pagereveal', restoreBackdrop);
+        window.addEventListener('load', () => requestAnimationFrame(restoreBackdrop), { once: true });
+      }
+    </script>
   </head>
   <body class:list={[panel && 'panel-open']}>
     <PortfolioIndex projects={projects} covered={Boolean(panel)} />
@@ -91,55 +150,6 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
 <script>
   const panel = document.querySelector<HTMLElement>('.panel');
   const close = panel?.querySelector<HTMLAnchorElement>('[data-close-panel]');
-  const returnHash = close?.hash;
-  const scrollKey = 'portfolio-backdrop-scroll';
-  let hasBackdropPosition = false;
-
-  window.addEventListener('pageswap', (event) => {
-    const activation = event.activation;
-    const destination = activation?.entry.url;
-    if (activation?.navigationType !== 'push' || !destination) return;
-    const url = new URL(destination);
-    if (url.origin !== location.origin || (url.pathname === '/' && !hasBackdropPosition)) return;
-
-    try {
-      sessionStorage.setItem(scrollKey, JSON.stringify({
-        from: location.href,
-        to: destination,
-        top: window.scrollY,
-        hash: url.pathname === '/' ? returnHash : undefined,
-      }));
-    } catch {
-      // Navigation still works when browser storage is unavailable.
-    }
-  });
-
-  window.addEventListener('pagereveal', () => {
-    const activation = window.navigation?.activation;
-    if (activation?.navigationType !== 'push') return;
-
-    try {
-      const saved = sessionStorage.getItem(scrollKey);
-      if (!saved) return;
-      sessionStorage.removeItem(scrollKey);
-      const { from, to, top, hash } = JSON.parse(saved);
-      if (document.referrer && activation.from?.url === from && location.href === to && Number.isFinite(top)) {
-        window.scrollTo({ top, behavior: 'instant' });
-        hasBackdropPosition = Boolean(panel);
-        if (panel && returnHash) {
-          // A real fragment navigation can scroll again after pagereveal.
-          for (const link of document.querySelectorAll<HTMLAnchorElement>('.overlay a[href^="/#work-"]')) {
-            link.href = '/';
-          }
-        } else if (!panel && typeof hash === 'string' && /^#work-\d+$/.test(hash)) {
-          history.replaceState(history.state, '', hash);
-          document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
-        }
-      }
-    } catch {
-      // The panel can open with the default backdrop position.
-    }
-  });
 
   if (panel && close) {
     close.focus({ preventScroll: true });
