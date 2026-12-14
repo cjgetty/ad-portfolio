@@ -90,6 +90,8 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
 </html>
 <script>
   const panel = document.querySelector<HTMLElement>('.panel');
+  const close = panel?.querySelector<HTMLAnchorElement>('[data-close-panel]');
+  const returnHash = close?.hash;
   const scrollKey = 'portfolio-backdrop-scroll';
   let hasBackdropPosition = false;
 
@@ -105,6 +107,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
         from: location.href,
         to: destination,
         top: window.scrollY,
+        hash: url.pathname === '/' ? returnHash : undefined,
       }));
     } catch {
       // Navigation still works when browser storage is unavailable.
@@ -119,17 +122,25 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
       const saved = sessionStorage.getItem(scrollKey);
       if (!saved) return;
       sessionStorage.removeItem(scrollKey);
-      const { from, to, top } = JSON.parse(saved);
+      const { from, to, top, hash } = JSON.parse(saved);
       if (document.referrer && activation.from?.url === from && location.href === to && Number.isFinite(top)) {
         window.scrollTo({ top, behavior: 'instant' });
         hasBackdropPosition = Boolean(panel);
+        if (panel && returnHash) {
+          // A real fragment navigation can scroll again after pagereveal.
+          for (const link of document.querySelectorAll<HTMLAnchorElement>('.overlay a[href^="/#work-"]')) {
+            link.href = '/';
+          }
+        } else if (!panel && typeof hash === 'string' && /^#work-\d+$/.test(hash)) {
+          history.replaceState(history.state, '', hash);
+          document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
+        }
       }
     } catch {
       // The panel can open with the default backdrop position.
     }
   });
 
-  const close = panel?.querySelector<HTMLAnchorElement>('[data-close-panel]');
   if (panel && close) {
     close.focus({ preventScroll: true });
     panel.addEventListener('keydown', (event) => {
