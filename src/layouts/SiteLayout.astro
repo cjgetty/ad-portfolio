@@ -10,7 +10,7 @@ interface Props {
   description?: string;
   socialImage?: Project['data']['cover'];
   socialImageAlt?: string;
-  panel?: 'project' | 'information';
+  panel?: 'project' | 'information' | 'colophon';
   returnTo?: string;
 }
 const {
@@ -118,10 +118,10 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
               if (panel) backdropTop = top;
               if (panel && returnHash) {
                 // A real fragment navigation can scroll again after pagereveal.
-                for (const link of document.querySelectorAll('.overlay a[href^="/#work-"]')) {
-                  link.href = '/';
+                for (const link of document.querySelectorAll('.overlay a[href^="/#"]')) {
+                  if (link.hash === returnHash) link.href = '/';
                 }
-              } else if (!panel && typeof hash === 'string' && /^#work-\d+$/.test(hash)) {
+              } else if (!panel && typeof hash === 'string' && /^#(?:work-\d+|colophon-link)$/.test(hash)) {
                 history.replaceState(history.state, '', hash);
                 document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
               }
@@ -173,7 +173,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       panel.querySelector<HTMLVideoElement>('video[data-autoplay]')?.play().catch(() => {});
     }
-  } else if (location.hash.startsWith('#work-')) {
+  } else if (location.hash.startsWith('#work-') || location.hash === '#colophon-link') {
     document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
   }
 </script>
