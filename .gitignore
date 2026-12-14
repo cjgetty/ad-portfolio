@@ -4,3 +4,5 @@ dist/
 .reference/
 /public/fonts/*.woff2
 .media-originals/
+playwright-report/
+test-results/

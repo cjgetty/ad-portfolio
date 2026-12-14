@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test';
+
+test('opening, closing, and browser Back preserve the homepage scroll', async ({ page }) => {
+  await page.goto('/');
+  const project = page.locator('#work-4');
+  const caption = project.locator('figcaption');
+  await page.evaluate(() => document.fonts.ready);
+  await caption.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  const startingScroll = await page.evaluate(() => window.scrollY);
+  expect(startingScroll).toBeGreaterThan(100);
+
+  await caption.click();
+  await expect(page).toHaveURL(/\/how-to\/?$/);
+  const drawer = page.getByRole('dialog', { name: /How-To/ });
+  await expect(drawer).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
+  await expect.poll(() => drawer.evaluate((element) => element.scrollTop)).toBe(0);
+
+  await drawer.getByRole('link', { name: '(Close)', exact: true }).click();
+  await expect(page).toHaveURL(/\/#work-4$/);
+  await expect(project).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
+
+  await expect.poll(() => page.evaluate(() => !document.documentElement.matches(':active-view-transition'))).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/how-to\/?$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/#work-4$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
+});
+
+test('How-To shows playback feedback and retries the same film', async ({ page }) => {
+  let releaseFailure!: () => void;
+  const holdFirstRequest = new Promise<void>((resolve) => {
+    releaseFailure = resolve;
+  });
+  await page.route('**/media/how-to-01.mp4', async (route) => {
+    await holdFirstRequest;
+    await route.abort('failed');
+  }, { times: 1 });
+
+  await page.goto('/how-to/');
+  const video = page.locator('video[aria-label="Live Like Royalty"]');
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveAttribute('src', '/media/how-to-01.mp4');
+  const player = video.locator('..');
+  const status = player.getByRole('status');
+  await expect(status).toBeEmpty();
+
+  try {
+    // Use browser media playback directly so the test works across native control layouts.
+    await video.evaluate((element: HTMLVideoElement) => {
+      void element.play().catch(() => {});
+    });
+    await expect(status).toHaveText('Loading video…');
+  } finally {
+    releaseFailure();
+  }
+
+  await expect(status).toHaveText('Video couldn’t load.');
+  await expect(player.getByRole('link', { name: 'Open video' })).toHaveAttribute('href', '/media/how-to-01.mp4');
+  const retry = player.getByRole('button', { name: 'Retry video' });
+  await retry.click();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0);
+  await expect(status).toBeEmpty();
+  await expect(retry).toBeHidden();
+});

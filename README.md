@@ -16,6 +16,10 @@ npm run preview
 
 The development server prints its local address, normally http://localhost:4321. Use the preview command after building to review the production output.
 
+### Browser tests
+
+Run `npx playwright install chromium` once to download the test browser, then run `npm test`. Playwright builds and serves the portfolio locally and checks the drawer and How-To video retry at desktop and mobile widths. Run `npm test -- --ui` to watch and rerun individual tests.
+
 ## Edit the portfolio
 
 - `src/content/projects/` contains one MDX file per project. The fields between the opening and closing `---` lines hold the route, list position, title, client, SEO description, year, cover, and gallery details. Add concise descriptions for cover and gallery images; blank descriptions fail content validation. The writing below those fields is ordinary Markdown.

@@ -176,6 +176,10 @@ h1 { font-weight: 400; }
 .project-details-copy > h2:first-child { margin-top: 0; }
 .project-copy, .bio { line-height: var(--prose-leading); }
 .project-copy h2 { font-size: var(--section-heading); font-weight: 600; margin: 1.3rem 0; }
+.project-copy h3 {
+  margin-block: 1.75rem .25rem;
+  font: italic 400 1.3em/var(--leading) var(--display);
+}
 .project-credits { min-width: 0; }
 .editorial > figure ~ figure { margin-top: 5.5rem; }
 
