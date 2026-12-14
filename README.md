@@ -33,7 +33,7 @@ See the [visual audit](VISUAL-AUDIT.md) and [development roadmap](ROADMAP.md). T
 
 Photography and posters are built from `src/content/images/`. Japan TV, How-To, and Guest Favorites use same-origin MP4 files in `public/media/`. The original Cargo downloads are backed up locally in the Git-ignored `.media-originals/` folder.
 
-For new films, export H.264 MP4 with AAC audio and enable fast start so playback can begin before the entire file downloads. Keep each file below the [Cloudflare Pages asset limit](https://developers.cloudflare.com/pages/platform/limits/#file-size) of 25 MiB and reference it in the project MDX with a `/media/` URL. The World is Meant to Meet and the four Experiences films still use YouTube embeds pending source files.
+For new films, export H.264 MP4 with AAC audio and enable fast start so playback can begin before the entire file downloads. Keep each file below the [Cloudflare Pages asset limit](https://developers.cloudflare.com/pages/platform/limits/#file-size) of 25 MiB and reference it in the project MDX with a `/media/` URL. Put WebVTT tracks under the same path. The World is Meant to Meet and the four Experiences films still use privacy-enhanced YouTube embeds pending source files. Use `https://www.youtube-nocookie.com/embed/VIDEO_ID` for those entries. Each project needs its own `slug` and `order` value.
 
 ### Deploy to Cloudflare Pages
 

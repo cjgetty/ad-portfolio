@@ -2,14 +2,23 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+const mediaPath = /^\/media\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:mp4|webm)$/i;
+const captionPath = /^\/media\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.vtt$/i;
+const youtubeEmbed = /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}$/;
+
 const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/*.mdx' }),
+  loader: glob({
+    base: './src/content/projects',
+    pattern: '**/*.mdx',
+    // Keep both entries visible to validation when frontmatter slugs collide.
+    generateId: ({ entry }) => entry.replace(/\.mdx$/i, ''),
+  }),
   schema: ({ image }) => {
     const media = z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('image'), src: image(), alt: z.string().trim().min(1) }),
       z.object({
         kind: z.literal('video'),
-        src: z.string().min(1),
+        src: z.string().regex(mediaPath, 'Use a local /media/ path ending in .mp4 or .webm.'),
         title: z.string(),
         width: z.number().positive(),
         height: z.number().positive(),
@@ -20,14 +29,14 @@ const projects = defineCollection({
         poster: image().optional(),
         tracks: z.array(z.object({
           kind: z.enum(['captions', 'subtitles']),
-          src: z.string().min(1),
+          src: z.string().regex(captionPath, 'Use a local /media/ path ending in .vtt.'),
           lang: z.string().min(1),
           label: z.string().min(1),
         })).optional(),
       }),
       z.object({
         kind: z.literal('youtube'),
-        src: z.url(),
+        src: z.string().regex(youtubeEmbed, 'Use https://www.youtube-nocookie.com/embed/ followed by an 11-character video ID.'),
         title: z.string(),
         width: z.number().positive(),
         height: z.number().positive(),
