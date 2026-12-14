@@ -90,6 +90,45 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
 </html>
 <script>
   const panel = document.querySelector<HTMLElement>('.panel');
+  const scrollKey = 'portfolio-backdrop-scroll';
+  let hasBackdropPosition = false;
+
+  window.addEventListener('pageswap', (event) => {
+    const activation = event.activation;
+    const destination = activation?.entry.url;
+    if (activation?.navigationType !== 'push' || !destination) return;
+    const url = new URL(destination);
+    if (url.origin !== location.origin || (url.pathname === '/' && !hasBackdropPosition)) return;
+
+    try {
+      sessionStorage.setItem(scrollKey, JSON.stringify({
+        from: location.href,
+        to: destination,
+        top: window.scrollY,
+      }));
+    } catch {
+      // Navigation still works when browser storage is unavailable.
+    }
+  });
+
+  window.addEventListener('pagereveal', () => {
+    const activation = window.navigation?.activation;
+    if (activation?.navigationType !== 'push') return;
+
+    try {
+      const saved = sessionStorage.getItem(scrollKey);
+      if (!saved) return;
+      sessionStorage.removeItem(scrollKey);
+      const { from, to, top } = JSON.parse(saved);
+      if (document.referrer && activation.from?.url === from && location.href === to && Number.isFinite(top)) {
+        window.scrollTo({ top, behavior: 'instant' });
+        hasBackdropPosition = Boolean(panel);
+      }
+    } catch {
+      // The panel can open with the default backdrop position.
+    }
+  });
+
   const close = panel?.querySelector<HTMLAnchorElement>('[data-close-panel]');
   if (panel && close) {
     close.focus({ preventScroll: true });
