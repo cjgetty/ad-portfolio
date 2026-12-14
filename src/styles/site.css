@@ -38,6 +38,7 @@
   --edge: clamp(1rem, 1.8vw, 2rem);
   --gap: clamp(1.25rem, 3.28vw, 4.5rem);
   --panel-inset: 26.5%;
+  --panel-gutter: clamp(1rem, 2vw, 2rem);
 }
 
 * { box-sizing: border-box; }
@@ -99,6 +100,7 @@ h1 { font-weight: 400; }
 .panel {
   position: fixed;
   inset: 0 0 0 var(--panel-inset);
+  padding-inline: var(--panel-gutter);
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--paper);
@@ -141,13 +143,13 @@ h1 { font-weight: 400; }
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  padding: .65rem;
+  padding-block: .65rem;
 }
 
 .panel-header h1 { min-width: 0; font-size: var(--title); font-weight: 500; }
 .panel-header > a { flex: 0 0 auto; max-width: 50%; }
 
-.project-content { padding: 0 clamp(1rem, 2vw, 2rem) 1.25rem; }
+.project-content { padding-bottom: 1.25rem; }
 .project-content > figure ~ figure { margin-top: 1rem; }
 .tagline {
   display: grid;
@@ -194,12 +196,12 @@ h1 { font-weight: 400; }
 }
 
 .information {
+  --panel-gutter: var(--edge);
   inset-inline-start: 0;
-  padding-inline: var(--edge);
   background: transparent;
   box-shadow: none;
 }
-.information .panel-header { padding: var(--edge) 0 0; font-size: var(--text); }
+.information .panel-header { padding-block: var(--edge) 0; font-size: var(--text); }
 .information-content {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -221,6 +223,7 @@ h1 { font-weight: 400; }
     --section-heading: 1.0625rem;
     --quote: 2.6775rem;
     --panel-inset: 1.125rem;
+    --panel-gutter: 1rem;
     --edge: 1.75rem;
   }
   .site-header { padding-bottom: 2.9rem; }
@@ -245,9 +248,8 @@ h1 { font-weight: 400; }
   .project-content[data-project="guest-favorites"] { --mobile-tagline-space: 19rem; }
   .project-content > figure ~ figure { margin-top: 1.25rem; }
   .project-details { grid-template-columns: minmax(0, 1fr); gap: 2rem; margin: 1.5rem 0 2.25rem; }
-  .project-content { padding-inline: 1rem; }
   .project-copy { width: 100%; max-width: 45rem; margin-inline: auto; }
-  .project-details-copy.project-copy { width: 100%; margin-inline: auto; }
+  .project-details-copy.project-copy { width: 100%; }
   .editorial > figure ~ figure { margin-top: 3.75rem; }
   .editorial > figure:last-of-type { margin-top: 5rem; }
   .information-content { display: block; }
