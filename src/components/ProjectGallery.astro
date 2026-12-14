@@ -1,4 +1,6 @@
 ---
+import { getImage } from 'astro:assets';
+import photoSwipeStyles from 'photoswipe/style.css?url';
 import ProjectMedia from './ProjectMedia.astro';
 import type { Gallery, Media } from '../lib/projects';
 
@@ -9,6 +11,14 @@ interface Props {
 }
 const { gallery, prioritizeFirst = false, playbackFeedback = false } = Astro.props;
 const { layout, columns, items, credit } = gallery;
+const usePhotoSwipe = layout === 'rows' && gallery.lightbox === 'photoswipe';
+const lightboxImages = new Map(await Promise.all(items.flatMap((item) => {
+  if (!usePhotoSwipe || item.kind !== 'image') return [];
+  const { src, width, height } = item.src;
+  const displayWidth = Math.min(width, Math.floor(2400 * width / Math.max(width, height)));
+  return getImage({ src: item.src, width: displayWidth, format: 'webp' })
+    .then((image) => [src, image] as const);
+})));
 const firstItem = items[0];
 const posterWidth = columns > 1 ? Math.ceil(1200 / columns) : undefined;
 const sizes = layout === 'slideshow' ? '(max-width: 700px) 86vw, 70vw'
@@ -25,6 +35,7 @@ if (layout === 'rows') {
 }
 ---
 <figure>
+  {usePhotoSwipe && <link rel="stylesheet" href={photoSwipeStyles} />}
   {layout === 'slideshow' ? (
     <portfolio-slideshow role="region" aria-roledescription="carousel"
       aria-label={credit?.title ?? 'Project gallery'} data-autoplay={gallery.autoplay || undefined}>
@@ -45,20 +56,25 @@ if (layout === 'rows') {
       {gallery.autoplay && <button class="pause" type="button" aria-label="Pause slideshow" hidden>Ⅱ</button>}
     </portfolio-slideshow>
   ) : layout === 'rows' ? (
-    <div class="rows">
+    <div class="rows" data-photoswipe={usePhotoSwipe ? credit?.title ?? 'Project gallery' : undefined}>
       {rows.map((row) => <div class="row">
-        {row.map((item) => item.kind === 'image' ? (
-          <a class="zoom" href={item.src.src} style={`--ratio: ${item.src.width / item.src.height}`}
-            aria-label={item.alt ? `Enlarge image: ${item.alt}` : `Enlarge image from ${credit?.title ?? 'gallery'}`}
-            aria-haspopup="dialog">
-            <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && item === firstItem} />
-          </a>
-        ) : <div><ProjectMedia item={item} sizes={sizes} playbackFeedback={playbackFeedback} /></div>)}
+        {row.map((item) => {
+          if (item.kind !== 'image') return <div><ProjectMedia item={item} sizes={sizes} playbackFeedback={playbackFeedback} /></div>;
+          const lightboxImage = lightboxImages.get(item.src.src);
+          return (
+            <a class="zoom" href={item.src.src} style={`--ratio: ${item.src.width / item.src.height}`}
+              aria-label={item.alt ? `Enlarge image: ${item.alt}` : `Enlarge image from ${credit?.title ?? 'gallery'}`}
+              aria-haspopup="dialog" data-pswp-src={lightboxImage?.src}
+              data-pswp-width={lightboxImage?.attributes.width} data-pswp-height={lightboxImage?.attributes.height}>
+              <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && item === firstItem} />
+            </a>
+          );
+        })}
       </div>)}
-      <dialog aria-label={credit?.title ?? 'Enlarged project image'}>
+      {!usePhotoSwipe && <dialog aria-label={credit?.title ?? 'Enlarged project image'}>
         <button type="button" aria-label="Close enlarged image">×</button>
         <img alt="" />
-      </dialog>
+      </dialog>}
     </div>
   ) : (
     <div class="gallery" style={`--columns: ${columns}`}>
@@ -125,6 +141,40 @@ if (layout === 'rows') {
   }
 
   customElements.define('portfolio-slideshow', PortfolioSlideshow);
+
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-photoswipe]')) {
+    void import('photoswipe/lightbox').then(({ default: PhotoSwipeLightbox }) => {
+      const lightbox = new PhotoSwipeLightbox({
+        gallery,
+        children: '.zoom',
+        appendToEl: gallery.closest<HTMLElement>('.panel') ?? undefined,
+        pswpModule: () => import('photoswipe'),
+      });
+      lightbox.on('afterInit', () => {
+        const viewer = lightbox.pswp?.element;
+        viewer?.setAttribute('aria-label', gallery.dataset.photoswipe ?? 'Project gallery');
+        viewer?.setAttribute('aria-modal', 'true');
+      });
+      lightbox.on('keydown', (event) => {
+        const { originalEvent } = event;
+        const viewer = lightbox.pswp?.element;
+        if (originalEvent.key !== 'Tab' || !viewer) return;
+        const buttons = [...viewer.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+          .filter((button) => button.getClientRects().length > 0);
+        const first = buttons[0];
+        const last = buttons.at(-1);
+        const focused = document.activeElement;
+        const next = originalEvent.shiftKey && (focused === first || focused === viewer) ? last
+          : !originalEvent.shiftKey && focused === last ? first : undefined;
+        if (next) {
+          originalEvent.preventDefault();
+          event.preventDefault();
+          next.focus();
+        }
+      });
+      lightbox.init();
+    });
+  }
 
   for (const gallery of document.querySelectorAll('.rows')) {
     const dialog = gallery.querySelector('dialog');

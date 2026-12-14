@@ -57,6 +57,7 @@ const projects = defineCollection({
         autoplay: z.boolean().optional(),
         items: z.array(media).min(1),
         credit: z.object({ title: z.string(), byline: z.string(), href: z.url() }).optional(),
+        lightbox: z.literal('photoswipe').optional(),
       })).default([]),
       process: z.array(media).optional(),
       credits: z.array(z.object({

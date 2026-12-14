@@ -144,6 +144,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
   if (panel && close) {
     close.focus({ preventScroll: true });
     panel.addEventListener('keydown', (event) => {
+      if (panel.querySelector('.pswp')) return;
       if (event.key === 'Escape' && !event.defaultPrevented) close.click();
       if (event.key !== 'Tab') return;
       const controls = [...panel.querySelectorAll<HTMLElement>(
