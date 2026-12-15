@@ -6,14 +6,14 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { client, role, year, credits = [], creditSource, galleries } = project.data;
+const { client, role, year, section, credits = [], creditSource, galleries } = project.data;
 const creditSources = creditSource ? [creditSource].flat() : [];
 const galleryBylines = [...new Set(galleries.flatMap(({ credit }) => credit ? [credit.byline] : []))];
 ---
 
 <section class="project-credits" aria-label="Project credits">
   <dl>
-    <div><dt>Company</dt><dd>{client}</dd></div>
+    <div><dt>{section === 'experiments' ? 'Project' : 'Company'}</dt><dd>{client}</dd></div>
     {role && <div><dt>Role</dt><dd>{role}</dd></div>}
     {credits.map((credit) => (
       <div><dt>{credit.role}</dt><dd>{credit.names.join(', ')}</dd></div>

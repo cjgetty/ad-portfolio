@@ -2,7 +2,7 @@
 import { getImage } from 'astro:assets';
 import PortfolioIndex from '../components/PortfolioIndex.astro';
 import { getProjects } from '../lib/projects';
-import type { Project } from '../lib/projects';
+import type { Project, ProjectSection } from '../lib/projects';
 import '../styles/site.css';
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
   socialImageAlt?: string;
   panel?: 'project' | 'information' | 'colophon';
   returnTo?: string;
+  section?: ProjectSection;
 }
 const {
   title,
@@ -20,8 +21,9 @@ const {
   socialImageAlt,
   panel,
   returnTo = '/',
+  section = 'work',
 } = Astro.props;
-const projects = await getProjects();
+const projects = (await getProjects()).filter((project) => project.data.section === section);
 const siteUrl = Astro.site ?? new URL('https://camerongetty.com');
 const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalUrl = new URL(canonicalPath, siteUrl);
@@ -89,14 +91,18 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
           const destination = activation?.entry.url;
           if (activation?.navigationType !== 'push' || !destination) return;
           const url = new URL(destination);
-          if (url.origin !== location.origin || (url.pathname === '/' && backdropTop === undefined)) return;
+          const indexPath = document.querySelector('.site')?.dataset.indexPath;
+          const isIndex = url.pathname === '/' || url.pathname === '/experiments/' || url.pathname === '/experiments';
+          const isReturn = url.pathname === indexPath;
+          if (url.origin !== location.origin || (isIndex && (!isReturn || backdropTop === undefined))) return;
 
           try {
             sessionStorage.setItem(scrollKey, JSON.stringify({
               from: location.href,
               to: destination,
               top: backdropTop ?? window.scrollY,
-              hash: url.pathname === '/' ? returnHash : undefined,
+              hash: isReturn ? returnHash : undefined,
+              indexPath,
             }));
           } catch {
             // Navigation still works when browser storage is unavailable.
@@ -109,19 +115,22 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
 
           try {
             const saved = sessionStorage.getItem(scrollKey);
-            if (!saved || !document.querySelector('.site')) return;
+            const index = document.querySelector('.site');
+            if (!saved || !index) return;
             sessionStorage.removeItem(scrollKey);
-            const { from, to, top, hash } = JSON.parse(saved);
-            if (document.referrer && activation.from?.url === from && location.href === to && Number.isFinite(top)) {
+            const { from, to, top, hash, indexPath } = JSON.parse(saved);
+            if (index.dataset.indexPath === indexPath && document.referrer && activation.from?.url === from && location.href === to && Number.isFinite(top)) {
               const panel = document.querySelector('.panel');
               returnHash = panel?.querySelector('[data-close-panel]')?.hash;
-              document.querySelector('.site')?.setAttribute('data-restored-scroll', '');
+              index.setAttribute('data-restored-scroll', '');
               window.scrollTo({ top, behavior: 'instant' });
               if (panel) backdropTop = top;
               if (panel && returnHash) {
                 // A real fragment navigation can scroll again after pagereveal.
-                for (const link of document.querySelectorAll('.overlay a[href^="/#"]')) {
-                  if (link.hash === returnHash) link.href = '/';
+                for (const link of document.querySelectorAll('.overlay a[href]')) {
+                  if (link.origin === location.origin && link.pathname === indexPath && link.hash === returnHash) {
+                    link.href = indexPath;
+                  }
                 }
               } else if (!panel && typeof hash === 'string' && /^#(?:work-\d+|information-link|colophon-link)$/.test(hash)) {
                 history.replaceState(history.state, '', hash);
@@ -138,7 +147,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
     </script>
   </head>
   <body class:list={[panel && 'panel-open']}>
-    <PortfolioIndex projects={projects} covered={Boolean(panel)} />
+    <PortfolioIndex projects={projects} covered={Boolean(panel)} section={section} />
     {panel && (
       <div class="overlay">
         <a class="veil" href={returnTo} tabindex="-1" aria-hidden="true"></a>

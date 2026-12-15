@@ -1,0 +1,66 @@
+---
+slug: color-baths
+section: experiments
+order: 1
+title: Color Baths
+client: Independent
+description: A generative browser darkroom for making abstract prints and comparing how the same exposure develops on different simulated papers.
+role: Concept, art direction, interaction design, and implementation
+year: "2026"
+cover: ../images/color-baths-17.jpg
+coverAlt: An abstract print with a dark diagonal band between blue-violet and pink
+galleries:
+  - layout: rows
+    columns: 3
+    rows: [3]
+    items:
+      - kind: image
+        src: ../images/color-baths-17.jpg
+        alt: Blue-violet and pink separated by a soft, dark diagonal band
+      - kind: image
+        src: ../images/color-baths-48.jpg
+        alt: Warm yellow deepening to amber across textured white paper
+      - kind: image
+        src: ../images/color-baths-129.jpg
+        alt: Green, orange, and violet gathering around a dark central bloom
+---
+
+import { Image } from 'astro:assets';
+import studio from '../images/color-baths-case-studio.webp';
+import proofs from '../images/color-baths-case-proofs.webp';
+
+## Overview
+
+The white border was what gave it away. I was building a browser darkroom for abstract color prints, and the strip around the image kept looking too yellow. I could live with an improbable blue inside the picture. I knew what I expected an unexposed piece of paper to look like. In the renderer, I let the paper and its grain show through the margin. That gave me a reference white I could use to judge the color inside the print.
+
+## My Role
+
+I conceived the project, art-directed the prints, and designed how you generate, compare, and save them. I built and tested the studio in JavaScript with Canvas 2D, HTML, and CSS. Learning to code gave me a way to work backward from a judgment I already knew how to make by eye and find the part of the program responsible for it.
+
+[Open the Color Baths studio](https://cjgetty.github.io/color-baths/) · [View the source on GitHub](https://github.com/cjgetty/color-baths)
+
+## Keeping a print long enough to learn from it
+
+Early on, asking for another image also changed the palette, exposure, and paper. I’d find a color I wanted to keep, then lose it trying another arrangement. So I split that action in two. **New composition** keeps the printing settings and changes the arrangement. **Surprise me** changes both. When I want to make a second proof, I keep the composition and change one setting at a time.
+
+The seed is the starting number for the composition. A saved recipe includes the seed, the renderer version, and the printing settings, so I can reopen a print later and continue working on it.
+
+<figure>
+  <Image src={studio} alt="The Color Baths studio with a landscape print in orange, burgundy, and violet beside the print controls." widths={[360, 640, 960]} sizes="(max-width: 700px) 90vw, 480px" />
+  <figcaption>Study 1994377037, Carmine on simulated Velvet. <a href="https://cjgetty.github.io/color-baths/#version=2&amp;seed=1994377037&amp;format=landscape&amp;stock=velvet&amp;palette=Carmine&amp;response=layered&amp;dose=124&amp;magenta=3&amp;yellow=-10&amp;travel=72&amp;softness=40&amp;grain=42">Open this exact print</a>.</figcaption>
+</figure>
+
+## Making light move
+
+The renderer adds cyan, magenta, and yellow dye densities where veils, blooms, and ribbons overlap. For moving light, it samples a gesture at several points along a curve and divides the exposure among them. Where the points bunch up, the color pools. Where they spread apart, it leaves a tail. Splitting the dose lets me change how far the light travels while holding the total exposure steady. [Read the renderer](https://github.com/cjgetty/color-baths/blob/main/print.js)
+
+## Comparing proofs
+
+I learned as a photo student to put two prints side by side and look for the small thing that made me choose one. Here, I can mark a 128 × 128-pixel patch and compare it at export resolution across five simulated papers. I look for what happens to the grain in a quiet wash or how much detail a paper holds in a dark overlap.
+
+<figure>
+  <Image src={proofs} alt="A marked sample on the Carmine print is compared on Glossy, Lustre, Silk, Maxima, and Velvet." widths={[360, 640, 960]} sizes="(max-width: 700px) 90vw, 480px" />
+  <figcaption>The same patch rendered on five paper stocks.</figcaption>
+</figure>
+
+The preview, proof, and PNG use the same renderer. I added tests to check that a saved recipe reproduces its reference print and that a proof patch matches the corresponding pixels in the full export. The finished portrait PNG is 2,400 × 3,000 pixels, enough for an 8 × 10-inch print at 300 ppi. [See the regression tests](https://github.com/cjgetty/color-baths/tree/main/tests)

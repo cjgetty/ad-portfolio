@@ -45,6 +45,7 @@ const projects = defineCollection({
 
     return z.object({
       slug: z.string().min(1),
+      section: z.enum(['work', 'experiments']).default('work'),
       order: z.number().int().positive(),
       title: z.string(),
       client: z.string(),
