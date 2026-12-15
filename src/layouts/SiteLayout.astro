@@ -36,6 +36,8 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
@@ -121,7 +123,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
                 for (const link of document.querySelectorAll('.overlay a[href^="/#"]')) {
                   if (link.hash === returnHash) link.href = '/';
                 }
-              } else if (!panel && typeof hash === 'string' && /^#(?:work-\d+|colophon-link)$/.test(hash)) {
+              } else if (!panel && typeof hash === 'string' && /^#(?:work-\d+|information-link|colophon-link)$/.test(hash)) {
                 history.replaceState(history.state, '', hash);
                 document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
               }
@@ -173,7 +175,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       panel.querySelector<HTMLVideoElement>('video[data-autoplay]')?.play().catch(() => {});
     }
-  } else if (location.hash.startsWith('#work-') || location.hash === '#colophon-link') {
+  } else if (/^#(?:work-\d+|information-link|colophon-link)$/.test(location.hash)) {
     document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
   }
 </script>
