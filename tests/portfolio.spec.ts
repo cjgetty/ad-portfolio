@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test';
 
+test('the WIRED arcade gallery supports keyboard navigation and zoom', async ({ page }) => {
+  await page.goto('/wired/');
+  const gallery = page.locator('figure').filter({ hasText: 'Julian Berman for Wired' });
+  const thumbnail = gallery.getByRole('link', { name: /Enlarge image:/ }).first();
+  await expect(gallery.locator('figcaption')).toContainText('Julian Berman for Wired');
+  await thumbnail.focus();
+  await page.keyboard.press('Enter');
+
+  const viewer = page.getByRole('dialog', { name: /Japan’s Arcades/ });
+  await expect(viewer).toBeFocused();
+  const counter = viewer.locator('.pswp__counter');
+  await expect(counter).toHaveText('1 / 3');
+  await page.keyboard.press('ArrowRight');
+  await expect(counter).toHaveText('2 / 3');
+  await page.keyboard.press('ArrowLeft');
+  await expect(counter).toHaveText('1 / 3');
+
+  await page.keyboard.press('z');
+  await expect(viewer).toHaveClass(/pswp--zoomed-in/);
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(thumbnail).toBeFocused();
+});
+
 test('opening, closing, and browser Back preserve the homepage scroll', async ({ page }) => {
   await page.goto('/');
   const project = page.locator('#work-4');

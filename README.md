@@ -18,7 +18,9 @@ The development server prints its local address, normally http://localhost:4321.
 
 ### Browser tests
 
-Run `npx playwright install chromium` once to download the test browser, then run `npm test`. Playwright builds and serves the portfolio locally and checks the drawer and How-To video retry at desktop and mobile widths. Run `npm test -- --ui` to watch and rerun individual tests.
+Run `npx playwright install chromium` once to download the test browser, then run `npm test`. Playwright builds and serves the portfolio locally and checks drawer navigation, How-To video retry, and the WIRED lightbox at desktop and mobile widths. Run `npm test -- --ui` to watch and rerun individual tests.
+
+The Portfolio checks workflow runs Astro and Playwright checks on pull requests and pushes to `master`. Failed browser tests save traces in the workflow artifacts. Cloudflare Pages handles deployments separately.
 
 ## Edit the portfolio
 
