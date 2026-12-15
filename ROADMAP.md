@@ -26,6 +26,6 @@
 
 ## 3. Design engineering and hosting
 
-- [ ] Review the information architecture for future design engineering work when the first project is ready.
+- [x] Give design engineering work its own Experiments index and reuse the shared drawer for experiment case studies.
 - [ ] Connect the owner’s GitHub repository when a remote is provided.
 - [ ] With explicit approval, configure the Cloudflare build and preview. Obtain explicit approval before production deployment or DNS changes.

@@ -64,9 +64,12 @@ h1 { font-weight: 400; }
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  column-gap: .75rem;
+  gap: .65rem 1rem;
   padding-block: var(--edge) clamp(2rem, 4.08vw, 5rem);
 }
+
+.site-navigation { display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+.site-navigation [aria-current="page"] { text-decoration: underline; }
 
 .work-grid {
   display: grid;
@@ -256,3 +259,6 @@ h1 { font-weight: 400; }
 }
 
 .project-copy a { text-decoration: underline; }
+.project-copy figure { margin-block: 1.5rem; }
+.project-copy figure img { display: block; width: 100%; height: auto; }
+.project-copy figcaption { margin-top: .5rem; font-size: var(--caption); }

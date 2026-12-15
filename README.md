@@ -25,6 +25,7 @@ The Portfolio checks workflow runs Astro and Playwright checks on pull requests 
 ## Edit the portfolio
 
 - `src/content/projects/` contains one MDX file per project. The fields between the opening and closing `---` lines hold the route, list position, title, client, SEO description, year, cover, and gallery details. Add concise descriptions for cover and gallery images; blank descriptions fail content validation. The writing below those fields is ordinary Markdown.
+- Work lives at `/`. Set `section: experiments` on an MDX entry to list it at `/experiments/` and open its drawer under `/experiments/<slug>/`. Project order is unique within each section.
 - Use Markdown headings such as `## Overview`, `## My Role`, `## Creative Approach`, and `## Outcome` as copy becomes available. Optional `role`, `scope`, `deliverables`, `process`, and `credits` fields support expanded case studies. Keep each statement or credit tied to the original portfolio or owner-approved material.
 - `src/content/site/information.mdx` holds the bio and contact links. Photography lives in `src/content/images/`.
 - Every project has a credits block with client, role, and year. Add collaborators to its MDX frontmatter using `credits` entries with a `role` and a list of `names`. Use `creditSource` with a `label` and `href`, or a list of those entries for multiple sources. Existing gallery bylines are also shown in the credits block.
@@ -39,7 +40,7 @@ See the [visual audit](VISUAL-AUDIT.md) and [development roadmap](ROADMAP.md). T
 
 Photography and posters are built from `src/content/images/`. Japan TV, How-To, and Guest Favorites use same-origin MP4 files in `public/media/`. The original Cargo downloads are backed up locally in the Git-ignored `.media-originals/` folder.
 
-For new films, export H.264 MP4 with AAC audio and enable fast start so playback can begin before the entire file downloads. Keep each file below the [Cloudflare Pages asset limit](https://developers.cloudflare.com/pages/platform/limits/#file-size) of 25 MiB and reference it in the project MDX with a `/media/` URL. Put WebVTT tracks under the same path. The World is Meant to Meet and the four Experiences films still use privacy-enhanced YouTube embeds pending source files. Use `https://www.youtube-nocookie.com/embed/VIDEO_ID` for those entries. Each project needs its own `slug` and `order` value.
+For new films, export H.264 MP4 with AAC audio and enable fast start so playback can begin before the entire file downloads. Keep each file below the [Cloudflare Pages asset limit](https://developers.cloudflare.com/pages/platform/limits/#file-size) of 25 MiB and reference it in the project MDX with a `/media/` URL. Put WebVTT tracks under the same path. The World is Meant to Meet and the four Experiences films still use privacy-enhanced YouTube embeds pending source files. Use `https://www.youtube-nocookie.com/embed/VIDEO_ID` for those entries.
 
 ### Deploy to Cloudflare Pages
 

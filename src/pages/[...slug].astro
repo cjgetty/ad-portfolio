@@ -4,14 +4,18 @@ import { render } from 'astro:content';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ProjectGallery from '../components/ProjectGallery.astro';
 import ProjectCredits from '../components/ProjectCredits.astro';
-import { getProjects, projectHref, projectNumber, type Project } from '../lib/projects';
+import { getProjects, projectHref, projectIndexHref, projectNumber, type Project } from '../lib/projects';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
-  return projects.map((project, index) => ({
-    params: { slug: project.data.slug },
-    props: { project, previous: projects[index - 1], next: projects[index + 1] },
-  }));
+  return projects.map((project) => {
+    const sectionProjects = projects.filter(({ data }) => data.section === project.data.section);
+    const index = sectionProjects.indexOf(project);
+    return {
+      params: { slug: projectIndexHref(project.data.section).slice(1) + project.data.slug },
+      props: { project, previous: sectionProjects[index - 1], next: sectionProjects[index + 1] },
+    };
+  });
 }) satisfies GetStaticPaths;
 
 interface Props {
@@ -23,7 +27,7 @@ const { project, previous, next } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
 const title = data.title + ' — ' + data.client;
-const returnTo = '/#work-' + data.order;
+const returnTo = projectIndexHref(data.section) + '#work-' + data.order;
 ---
 <SiteLayout
   title={title}
@@ -31,6 +35,7 @@ const returnTo = '/#work-' + data.order;
   socialImage={data.cover}
   socialImageAlt={data.coverAlt}
   panel="project"
+  section={data.section}
   returnTo={returnTo}>
   <header class="panel-header">
     <h1 id="panel-title"><span class="index-number">{projectNumber(project)}</span>{` `}{title}</h1>
@@ -60,7 +65,7 @@ const returnTo = '/#work-' + data.order;
       <ProjectGallery gallery={{ layout: 'grid', columns: 2, items: data.process }} />
     </section>}
     <nav class="project-footer" aria-label="Project navigation">
-      <a href={returnTo}>(Return to Projects)</a>
+      <a href={returnTo}>{data.section === 'experiments' ? '(Return to Experiments)' : '(Return to Projects)'}</a>
       {next && <a class="project-footer-side" href={projectHref(next)}>{next.data.title} →</a>}
       {previous && <a class:list={[!next && 'project-footer-side']} href={projectHref(previous)}>← {previous.data.title}</a>}
     </nav>

@@ -1,5 +1,31 @@
 import { expect, test } from '@playwright/test';
 
+test('Color Baths opens from Experiments and closes back to its card', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('link', { name: 'Cameron Getty', exact: true })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('link', { name: /Color Baths/ })).toHaveCount(0);
+  await nav.getByRole('link', { name: 'Experiments' }).click();
+  await expect(page).toHaveURL(/\/experiments\/$/);
+
+  const card = page.getByRole('link', { name: /Color Baths/ });
+  await card.click();
+  await expect(page).toHaveURL(/\/experiments\/color-baths\/?$/);
+  const drawer = page.getByRole('dialog', { name: /Color Baths/ });
+  await expect(drawer.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await expect(drawer.locator('.project-content > figure .row img')).toHaveCount(3);
+  await expect(drawer.getByRole('img', { name: /beside the print controls/ })).toBeVisible();
+  await expect(drawer.getByRole('img', { name: /compared on Glossy/ })).toBeVisible();
+  await expect(drawer.getByRole('link', { name: 'Open the Color Baths studio' }))
+    .toHaveAttribute('href', 'https://cjgetty.github.io/color-baths/');
+  await expect(drawer.getByRole('link', { name: '(Close)' })).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/experiments\/#work-1$/);
+  await expect(card).toBeFocused();
+});
+
 test('the WIRED arcade gallery supports keyboard navigation and zoom', async ({ page }) => {
   await page.goto('/wired/');
   const gallery = page.locator('figure').filter({ hasText: 'Julian Berman for Wired' });
