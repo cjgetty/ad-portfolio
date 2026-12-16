@@ -144,6 +144,28 @@ test('opening, closing, and browser Back preserve the homepage scroll', async ({
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
 });
 
+test('drawer focus outlines follow pointer and keyboard activation', async ({ page, hasTouch }) => {
+  await page.goto('/');
+  const card = page.locator('#work-1');
+  const close = page.getByRole('dialog').getByRole('link', { name: '(Close)', exact: true });
+
+  if (hasTouch) await card.tap();
+  else await card.click();
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS('outline-style', 'none');
+  if (hasTouch) await close.tap();
+  else await close.click();
+  await expect(card).toBeFocused();
+  await expect(card).toHaveCSS('outline-style', 'none');
+
+  await page.keyboard.press('Enter');
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Escape');
+  await expect(card).toBeFocused();
+  await expect(card).toHaveCSS('outline-style', 'solid');
+});
+
 test('How-To shows playback feedback and retries the same film', async ({ page }) => {
   let releaseFailure!: () => void;
   const holdFirstRequest = new Promise<void>((resolve) => {

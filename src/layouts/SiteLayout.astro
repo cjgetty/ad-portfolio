@@ -83,8 +83,41 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
       {
         // Register before the first render, even when page modules are still loading.
         const scrollKey = 'portfolio-backdrop-scroll';
+        const pointerFocusKey = 'portfolio-drawer-pointer-focus';
+        const pointerFocusAttribute = 'data-drawer-pointer-focus';
+        const drawerLinks = '.work-card, #information-link, #colophon-link, [data-close-panel], .veil, .project-footer a';
+        const navigationTarget = (url) => url.pathname.replace(/\/$/, '') + url.search + url.hash;
+        const clearPointerFocus = () => document.documentElement.removeAttribute(pointerFocusAttribute);
         let backdropTop;
         let returnHash;
+
+        try {
+          const saved = sessionStorage.getItem(pointerFocusKey);
+          sessionStorage.removeItem(pointerFocusKey);
+          if (saved === navigationTarget(location)) {
+            document.documentElement.setAttribute(pointerFocusAttribute, '');
+          }
+        } catch {
+          // The browser's default focus indicator applies when storage is unavailable.
+        }
+
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          const link = event.target instanceof Element && event.target.closest(drawerLinks);
+          if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin) return;
+
+          try {
+            if (event.detail > 0) sessionStorage.setItem(pointerFocusKey, navigationTarget(link));
+            else sessionStorage.removeItem(pointerFocusKey);
+          } catch {
+            // Navigation still works when storage is unavailable.
+          }
+        });
+        document.addEventListener('keydown', clearPointerFocus, { capture: true, once: true });
+        document.addEventListener('focusout', clearPointerFocus, { once: true });
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) clearPointerFocus();
+        });
 
         window.addEventListener('pageswap', (event) => {
           const activation = event.activation;
