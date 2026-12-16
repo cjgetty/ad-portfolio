@@ -94,6 +94,26 @@ test('the WIRED arcade gallery supports keyboard navigation and zoom', async ({ 
   await expect(thumbnail).toBeFocused();
 });
 
+test('the WIRED viewer takes focus after a click or tap and restores it on close', async ({ page, hasTouch }) => {
+  await page.goto('/wired/');
+  const gallery = page.locator('figure').filter({ hasText: 'Julian Berman for Wired' });
+  const thumbnail = gallery.getByRole('link', { name: /Enlarge image:/ }).nth(1);
+  if (hasTouch) await thumbnail.tap();
+  else await thumbnail.click();
+
+  const viewer = page.getByRole('dialog', { name: /Japan’s Arcades/ });
+  const counter = viewer.locator('.pswp__counter');
+  await expect(viewer).toBeFocused();
+  await expect(counter).toHaveText('2 / 3');
+  await page.keyboard.press('ArrowRight');
+  await expect(counter).toHaveText('3 / 3');
+  const close = viewer.getByRole('button', { name: 'Close' });
+  if (hasTouch) await close.tap();
+  else await close.click();
+  await expect(viewer).toBeHidden();
+  await expect(thumbnail).toBeFocused();
+});
+
 test('opening, closing, and browser Back preserve the homepage scroll', async ({ page }) => {
   await page.goto('/');
   const project = page.locator('#work-4');

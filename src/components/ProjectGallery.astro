@@ -167,12 +167,23 @@ if (layout === 'rows') {
         gallery,
         children: '.zoom',
         appendToEl: gallery.closest<HTMLElement>('.panel') ?? undefined,
+        returnFocus: false,
         pswpModule: () => import('photoswipe'),
       });
+      let openingThumbnail: HTMLElement | undefined;
       lightbox.on('afterInit', () => {
         const viewer = lightbox.pswp?.element;
+        openingThumbnail = lightbox.pswp?.currSlide?.data.element;
         viewer?.setAttribute('aria-label', gallery.dataset.photoswipe ?? 'Project gallery');
         viewer?.setAttribute('aria-modal', 'true');
+      });
+      lightbox.on('bindEvents', () => {
+        lightbox.pswp?.element?.focus({ preventScroll: true });
+      });
+      lightbox.on('destroy', () => {
+        const thumbnail = openingThumbnail;
+        openingThumbnail = undefined;
+        queueMicrotask(() => thumbnail?.focus({ preventScroll: true }));
       });
       lightbox.on('keydown', (event) => {
         const { originalEvent } = event;
