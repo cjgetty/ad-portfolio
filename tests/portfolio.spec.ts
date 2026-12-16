@@ -6,7 +6,8 @@ test('Design opens from Work with self-hosted gallery media', async ({ page }) =
   await card.click();
   const drawer = page.getByRole('dialog', { name: '07 Design' });
   await expect(page).toHaveURL(/\/design\/?$/);
-  await expect(drawer.getByText('Various design work.')).toBeVisible();
+  await expect(drawer.getByRole('link', { name: 'Wired', exact: true }))
+    .toHaveAttribute('href', 'https://wired.com');
   await expect(drawer.locator('.rows .zoom img')).toHaveCount(12);
   await expect(drawer.locator('.rows video')).toHaveCount(5);
   const firstClip = drawer.locator('video').first();
