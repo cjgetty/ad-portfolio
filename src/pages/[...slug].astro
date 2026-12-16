@@ -26,7 +26,7 @@ interface Props {
 const { project, previous, next } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
-const title = data.title + ' — ' + data.client;
+const title = data.client ? `${data.title} — ${data.client}` : data.title;
 const returnTo = projectIndexHref(data.section) + '#work-' + data.order;
 ---
 <SiteLayout

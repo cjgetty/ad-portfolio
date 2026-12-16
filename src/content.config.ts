@@ -48,7 +48,7 @@ const projects = defineCollection({
       section: z.enum(['work', 'experiments']).default('work'),
       order: z.number().int().positive(),
       title: z.string(),
-      client: z.string(),
+      client: z.string().optional(),
       description: z.string().trim().min(1),
       year: z.string(),
       role: z.string().optional(),
@@ -56,6 +56,7 @@ const projects = defineCollection({
       deliverables: z.array(z.string()).optional(),
       cover: image(),
       coverAlt: z.string().trim().min(1),
+      coverVideo: z.string().regex(mediaPath).optional(),
       tagline: z.array(z.union([
         z.string(),
         z.object({ text: z.string(), lang: z.string().min(1) }),

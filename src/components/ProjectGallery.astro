@@ -21,6 +21,7 @@ const lightboxImages = new Map(await Promise.all(items.flatMap((item) => {
 })));
 const firstItem = items[0];
 const posterWidth = columns > 1 ? Math.ceil(1200 / columns) : undefined;
+const mobilePosterWidth = Math.ceil(720 / columns);
 const sizes = layout === 'slideshow' ? '(max-width: 700px) 86vw, 70vw'
   : layout === 'rows' ? '(max-width: 700px) 45vw, 35vw'
   : `(max-width: 700px) ${Math.ceil(86 / columns)}vw, ${Math.ceil(70 / columns)}vw`;
@@ -59,7 +60,12 @@ if (layout === 'rows') {
     <div class="rows" data-photoswipe={usePhotoSwipe ? credit?.title ?? 'Project gallery' : undefined}>
       {rows.map((row) => <div class="row">
         {row.map((item) => {
-          if (item.kind !== 'image') return <div><ProjectMedia item={item} sizes={sizes} playbackFeedback={playbackFeedback} /></div>;
+          if (item.kind !== 'image') return (
+            <div class="row-media" style={`--ratio: ${item.width / item.height}`}>
+              <ProjectMedia item={item} sizes={sizes} posterWidth={posterWidth} mobilePosterWidth={mobilePosterWidth}
+                priority={prioritizeFirst && item === firstItem} playbackFeedback={playbackFeedback} />
+            </div>
+          );
           const lightboxImage = lightboxImages.get(item.src.src);
           return (
             <a class="zoom" href={item.src.src} style={`--ratio: ${item.src.width / item.src.height}`}
@@ -79,6 +85,7 @@ if (layout === 'rows') {
   ) : (
     <div class="gallery" style={`--columns: ${columns}`}>
       {items.map((item, index) => <div><ProjectMedia item={item} sizes={sizes} posterWidth={posterWidth}
+        mobilePosterWidth={item.kind === 'video' && !item.autoplay ? mobilePosterWidth : undefined}
         priority={prioritizeFirst && index === 0} playbackFeedback={playbackFeedback} /></div>)}
     </div>
   )}
@@ -205,7 +212,8 @@ if (layout === 'rows') {
   .gallery { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .625rem; }
   .rows { display: grid; gap: .625rem; }
   .row { display: flex; gap: .625rem; }
-  .zoom { flex: var(--ratio) 1 0; min-width: 0; cursor: zoom-in; }
+  .zoom, .row-media { flex: var(--ratio) 1 0; min-width: 0; }
+  .zoom { cursor: zoom-in; }
   portfolio-slideshow { display: block; position: relative; }
   .slides { display: grid; align-items: center; height: clamp(36rem, 70vw, 58rem); }
   .slide { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity .5s ease; }

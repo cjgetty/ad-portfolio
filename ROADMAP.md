@@ -27,5 +27,6 @@
 ## 3. Design engineering and hosting
 
 - [x] Give design engineering work its own Experiments index and reuse the shared drawer for experiment case studies.
+- [x] Add Design to Work and self-host the original gallery images and motion clips.
 - [ ] Connect the owner’s GitHub repository when a remote is provided.
 - [ ] With explicit approval, configure the Cloudflare build and preview. Obtain explicit approval before production deployment or DNS changes.

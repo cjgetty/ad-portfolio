@@ -13,7 +13,7 @@ const galleryBylines = [...new Set(galleries.flatMap(({ credit }) => credit ? [c
 
 <section class="project-credits" aria-label="Project credits">
   <dl>
-    <div><dt>{section === 'experiments' ? 'Project' : 'Company'}</dt><dd>{client}</dd></div>
+    {client && <div><dt>{section === 'experiments' ? 'Project' : 'Company'}</dt><dd>{client}</dd></div>}
     {role && <div><dt>Role</dt><dd>{role}</dd></div>}
     {credits.map((credit) => (
       <div><dt>{credit.role}</dt><dd>{credit.names.join(', ')}</dd></div>

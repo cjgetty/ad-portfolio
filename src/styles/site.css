@@ -82,6 +82,17 @@ h1 { font-weight: 400; }
 .work-card:hover { text-decoration: none; }
 .work-card:hover figcaption { text-decoration: underline; }
 .work-card img { display: block; width: 100%; height: auto; }
+.work-cover { position: relative; }
+.work-cover video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.work-cover video[data-playing] { opacity: 1; }
 .work-card figcaption { padding: .65rem 0 .25rem; font-size: var(--caption); font-weight: 450; }
 .work-card figcaption span, .index-number { display: inline-block; margin-right: .5rem; }
 

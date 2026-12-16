@@ -7,15 +7,19 @@ interface Props {
   item: Media;
   sizes: string;
   posterWidth?: number;
+  mobilePosterWidth?: number;
   priority?: boolean;
   playbackFeedback?: boolean;
 }
-const { item, sizes, posterWidth, priority = false, playbackFeedback = false } = Astro.props;
+const { item, sizes, posterWidth, mobilePosterWidth, priority = false, playbackFeedback = false } = Astro.props;
 const tracks = item.kind === 'video' ? item.tracks ?? [] : [];
 const defaultTrack = tracks.find(({ lang }) => lang === 'en') ?? tracks[0];
 const posterSource = item.kind === 'video' ? item.poster : undefined;
 const inlinePoster = posterSource
   ? await getImage({ src: posterSource, width: posterWidth, format: 'webp' })
+  : undefined;
+const mobilePoster = posterSource && mobilePosterWidth && mobilePosterWidth < (posterWidth ?? posterSource.width)
+  ? await getImage({ src: posterSource, width: mobilePosterWidth, format: 'webp' })
   : undefined;
 const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
   ? await getImage({ src: posterSource, format: 'webp' })
@@ -27,20 +31,22 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
 )}
 {item.kind === 'video' && (
   <div class="video">
-    {priority && inlinePoster && <link rel="preload" as="image" href={inlinePoster.src} fetchpriority="high" />}
-    <video src={item.autoplay ? item.src : undefined} poster={item.autoplay || priority ? inlinePoster?.src : undefined}
-      data-src={!item.autoplay ? item.src : undefined} data-poster={!item.autoplay && !priority ? inlinePoster?.src : undefined}
+    {priority && inlinePoster && <link rel="preload" as="image" href={inlinePoster.src}
+      media={mobilePoster ? '(width > 700px)' : undefined} fetchpriority="high" />}
+    {priority && mobilePoster && <link rel="preload" as="image" href={mobilePoster.src}
+      media="(max-width: 700px)" fetchpriority="high" />}
+    <video poster={!mobilePoster && (item.autoplay || priority) ? inlinePoster?.src : undefined}
+      data-src={item.src} data-poster={inlinePoster?.src} data-mobile-poster={mobilePoster?.src}
+      data-poster-priority={priority || undefined}
       width={item.width} height={item.height} aria-label={item.title}
       controls playsinline muted={item.muted || item.autoplay} loop={item.loop}
-      preload={item.autoplay ? 'auto' : 'none'} data-autoplay={item.autoplay || undefined}>
+      preload="none" data-autoplay={item.autoplay || undefined}>
       {tracks.map((track) => <track kind={track.kind} src={track.src} srclang={track.lang}
         label={track.label} default={track === defaultTrack} />)}
       <a href={item.src}>Open video</a>
     </video>
     {playbackFeedback && <VideoFeedback src={item.src} />}
-    {!item.autoplay && (
-      <noscript><a class="video-fallback" href={item.src} aria-label={`Open video: ${item.title}`}>Open video</a></noscript>
-    )}
+    <noscript><a class="video-fallback" href={item.src} aria-label={`Open video: ${item.title}`}>Open video</a></noscript>
     {item.enlarge && <>
       <button type="button" class="enlarge" aria-label={`Enlarge video: ${item.title}`} hidden>▶</button>
       <dialog aria-label={item.title}>
@@ -61,15 +67,37 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
 )}
 
 <script>
-  const loadDeferredVideo = (video: HTMLVideoElement) => {
-    if (!video.dataset.src) return;
-    video.src = video.dataset.src;
-    if (video.dataset.poster) video.poster = video.dataset.poster;
-    delete video.dataset.src;
-    delete video.dataset.poster;
+  const mobile = matchMedia('(max-width: 700px)');
+  const showPoster = (video: HTMLVideoElement) => {
+    const poster = (mobile.matches && video.dataset.mobilePoster) || video.dataset.poster;
+    if (poster && video.getAttribute('poster') !== poster) video.poster = poster;
   };
 
-  const deferredVideos = document.querySelectorAll<HTMLVideoElement>('video[data-src]');
+  const loadDeferredVideo = (video: HTMLVideoElement) => {
+    if (!video.dataset.src) return;
+    showPoster(video);
+    video.src = video.dataset.src;
+    delete video.dataset.src;
+  };
+
+  const startAutoplay = async (video: HTMLVideoElement) => {
+    showPoster(video);
+    if (video.poster) {
+      const poster = new Image();
+      poster.src = video.poster;
+      await poster.decode().catch(() => {});
+      // Two frames give the decoded poster a chance to paint before the film starts.
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    }
+    loadDeferredVideo(video);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) void video.play().catch(() => {});
+  };
+
+  const deferredVideos = document.querySelectorAll<HTMLVideoElement>('video[data-src]:not([data-autoplay])');
+  document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((video) => void startAutoplay(video));
+  deferredVideos.forEach((video) => {
+    if (video.hasAttribute('data-poster-priority')) showPoster(video);
+  });
   if ('IntersectionObserver' in window) {
     const videoObserver = new IntersectionObserver((entries, observer) => {
       for (const entry of entries) {
