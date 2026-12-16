@@ -29,10 +29,15 @@ const columns = [
       {column.map((project) => <a class="work-card" href={projectHref(project)}
         id={'work-' + project.data.order} style={`--order: ${project.data.order}`}>
         <figure>
-          <Image src={project.data.cover} alt={project.data.coverAlt} widths={[360, 600, 900, 1200, 1500]}
-            sizes="(max-width: 700px) 94vw, 47vw" format="webp"
-            loading={project.data.order <= 2 ? 'eager' : 'lazy'} fetchpriority={covered ? 'low' : undefined} />
-          <figcaption><span>{projectNumber(project)}</span> {project.data.title} — {project.data.client}</figcaption>
+          <div class="work-cover">
+            <Image src={project.data.cover} alt={project.data.coverAlt} widths={[360, 600, 900, 1200, 1500]}
+              sizes="(max-width: 700px) 94vw, 47vw" format="webp"
+              loading={project.data.order <= 2 ? 'eager' : 'lazy'} fetchpriority={covered ? 'low' : undefined} />
+            {!covered && project.data.coverVideo && (
+              <video data-cover-src={project.data.coverVideo} muted playsinline loop preload="none" aria-hidden="true"></video>
+            )}
+          </div>
+          <figcaption><span>{projectNumber(project)}</span> {project.data.title}{project.data.client && ` — ${project.data.client}`}</figcaption>
         </figure>
       </a>)}
     </div>)}
@@ -43,6 +48,29 @@ const columns = [
   </footer>
 </div>
 <script>
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const coverObserver = new IntersectionObserver((entries) => {
+    for (const { target, intersectionRatio } of entries) {
+      if (!(target instanceof HTMLVideoElement)) continue;
+      if (intersectionRatio < 0.25 || reduceMotion.matches) {
+        target.pause();
+        continue;
+      }
+      if (!target.hasAttribute('src') && target.dataset.coverSrc) target.src = target.dataset.coverSrc;
+      void target.play().catch(() => {});
+    }
+  }, { threshold: 0.25 });
+  for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-cover-src]')) {
+    video.addEventListener('playing', () => video.setAttribute('data-playing', ''));
+    video.addEventListener('pause', () => video.removeAttribute('data-playing'));
+    coverObserver.observe(video);
+    reduceMotion.addEventListener('change', () => {
+      video.pause();
+      coverObserver.unobserve(video);
+      if (!reduceMotion.matches) coverObserver.observe(video);
+    });
+  }
+
   const workGrid = document.querySelector('.work-grid');
   if (workGrid) {
     const mobile = matchMedia('(max-width: 700px)');

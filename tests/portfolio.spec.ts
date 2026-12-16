@@ -1,5 +1,21 @@
 import { expect, test } from '@playwright/test';
 
+test('Design opens from Work with self-hosted gallery media', async ({ page }) => {
+  await page.goto('/');
+  const card = page.getByRole('link', { name: '07 Design' });
+  await card.click();
+  const drawer = page.getByRole('dialog', { name: '07 Design' });
+  await expect(page).toHaveURL(/\/design\/?$/);
+  await expect(drawer.getByText('Various design work.')).toBeVisible();
+  await expect(drawer.locator('.rows .zoom img')).toHaveCount(12);
+  await expect(drawer.locator('.rows video')).toHaveCount(5);
+  const firstClip = drawer.locator('video').first();
+  await expect(firstClip).toHaveAttribute('src', '/media/design/01.mp4');
+  await expect(firstClip).toHaveAttribute('poster', /\/_astro\//);
+  await page.keyboard.press('Escape');
+  await expect(card).toBeFocused();
+});
+
 test('Color Baths opens from Experiments and closes back to its card', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });

@@ -181,9 +181,6 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
         first?.focus();
       }
     });
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      panel.querySelector<HTMLVideoElement>('video[data-autoplay]')?.play().catch(() => {});
-    }
   } else if (/^#(?:work-\d+|information-link|colophon-link)$/.test(location.hash)) {
     document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
   }
