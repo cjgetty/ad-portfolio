@@ -1,5 +1,32 @@
 import { expect, test } from '@playwright/test';
 
+test('YouTube connects only after a visitor activates a film', async ({ page }) => {
+  const embeds: string[] = [];
+  await page.route(/https:\/\/www\.youtube-nocookie\.com\/embed\//, async (route) => {
+    embeds.push(route.request().url());
+    await route.fulfill({ body: 'YouTube player', contentType: 'text/html' });
+  });
+
+  for (const [path, count] of [["/don't-just-see-a-place/", 4], ['/the-world-is-meant-to-meet/', 1]] as const) {
+    await page.goto(path);
+    const previews = page.locator('a[data-youtube]');
+    await expect(previews).toHaveCount(count);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    const previousRequests = embeds.length;
+    const preview = previews.first();
+    await preview.scrollIntoViewIfNeeded();
+    await expect.poll(() => preview.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    expect(embeds).toHaveLength(previousRequests);
+
+    const url = await preview.getAttribute('data-youtube');
+    await preview.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('iframe')).toHaveCount(1);
+    await expect(page.locator('iframe')).toHaveAttribute('src', `${url}?autoplay=1`);
+    await expect.poll(() => embeds.length).toBe(previousRequests + 1);
+  }
+});
+
 test('Design opens from Work with self-hosted gallery media', async ({ page }) => {
   await page.goto('/');
   const card = page.getByRole('link', { name: '07 Design' });

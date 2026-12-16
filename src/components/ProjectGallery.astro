@@ -22,9 +22,15 @@ const lightboxImages = new Map(await Promise.all(items.flatMap((item) => {
 const firstItem = items[0];
 const posterWidth = columns > 1 ? Math.ceil(1200 / columns) : undefined;
 const mobilePosterWidth = Math.ceil(720 / columns);
-const sizes = layout === 'slideshow' ? '(max-width: 700px) 86vw, 70vw'
-  : layout === 'rows' ? '(max-width: 700px) 45vw, 35vw'
-  : `(max-width: 700px) ${Math.ceil(86 / columns)}vw, ${Math.ceil(70 / columns)}vw`;
+// Match the drawer inset and gutters from site.css, then account for each image's slot.
+const slotSizes = (share: number, gaps = 0, slideRatio?: number) => {
+  const mobileWidth = `calc(${100 * share}vw - ${(3.125 + gaps * .625) * share}rem)`;
+  const desktopWidth = `calc(${73.5 * share}vw - clamp(${2 * share}rem, ${4 * share}vw, ${4 * share}rem) - ${gaps * .625 * share}rem)`;
+  if (slideRatio === undefined) return `(max-width: 700px) ${mobileWidth}, ${desktopWidth}`;
+  return `(max-width: 700px) min(${mobileWidth}, ${77.6 * slideRatio}dvh), min(${desktopWidth}, clamp(${36 * slideRatio}rem, ${70 * slideRatio}vw, ${58 * slideRatio}rem))`;
+};
+const sizes = slotSizes(1 / columns, columns - 1);
+const aspectRatio = (item: Media) => item.kind === 'image' ? item.src.width / item.src.height : item.width / item.height;
 const rows: Media[][] = [];
 if (layout === 'rows') {
   let offset = 0;
@@ -45,7 +51,8 @@ if (layout === 'rows') {
         {items.map((item, index) => (
           <div class:list={['slide', index === 0 && 'active']} role="group" aria-roledescription="slide"
             aria-label={`${index + 1} of ${items.length}`} aria-hidden={index !== 0}>
-            <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && index === 0} playbackFeedback={playbackFeedback} />
+            <ProjectMedia item={item} sizes={slotSizes(1, 0, aspectRatio(item))}
+              priority={prioritizeFirst && index === 0} playbackFeedback={playbackFeedback} />
           </div>
         ))}
       </div>
@@ -58,25 +65,30 @@ if (layout === 'rows') {
     </portfolio-slideshow>
   ) : layout === 'rows' ? (
     <div class="rows" data-photoswipe={usePhotoSwipe ? credit?.title ?? 'Project gallery' : undefined}>
-      {rows.map((row) => <div class="row">
+      {rows.map((row) => {
+        const totalRatio = row.reduce((total, item) => total + aspectRatio(item), 0);
+        return <div class="row">
         {row.map((item) => {
+          const ratio = aspectRatio(item);
+          const rowSizes = slotSizes(ratio / totalRatio, row.length - 1);
           if (item.kind !== 'image') return (
-            <div class="row-media" style={`--ratio: ${item.width / item.height}`}>
-              <ProjectMedia item={item} sizes={sizes} posterWidth={posterWidth} mobilePosterWidth={mobilePosterWidth}
+            <div class="row-media" style={`--ratio: ${ratio}`}>
+              <ProjectMedia item={item} sizes={rowSizes} posterWidth={posterWidth} mobilePosterWidth={mobilePosterWidth}
                 priority={prioritizeFirst && item === firstItem} playbackFeedback={playbackFeedback} />
             </div>
           );
           const lightboxImage = lightboxImages.get(item.src.src);
           return (
-            <a class="zoom" href={item.src.src} style={`--ratio: ${item.src.width / item.src.height}`}
+            <a class="zoom" href={item.src.src} style={`--ratio: ${ratio}`}
               aria-label={item.alt ? `Enlarge image: ${item.alt}` : `Enlarge image from ${credit?.title ?? 'gallery'}`}
               aria-haspopup="dialog" data-pswp-src={lightboxImage?.src}
               data-pswp-width={lightboxImage?.attributes.width} data-pswp-height={lightboxImage?.attributes.height}>
-              <ProjectMedia item={item} sizes={sizes} priority={prioritizeFirst && item === firstItem} />
+              <ProjectMedia item={item} sizes={rowSizes} priority={prioritizeFirst && item === firstItem} />
             </a>
           );
         })}
-      </div>)}
+        </div>;
+      })}
       {!usePhotoSwipe && <dialog aria-label={credit?.title ?? 'Enlarged project image'}>
         <button type="button" aria-label="Close enlarged image">×</button>
         <img alt="" />

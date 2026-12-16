@@ -26,7 +26,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
   : undefined;
 ---
 {item.kind === 'image' && (
-  <Image src={item.src} alt={item.alt} widths={[360, 600, 900, 1200, 1500]} sizes={sizes} format="webp"
+  <Image src={item.src} alt={item.alt} widths={[240, 360, 480, 600, 750, 900, 1200, 1500]} sizes={sizes} format="webp"
     loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'low'} decoding="async" />
 )}
 {item.kind === 'video' && (
@@ -62,11 +62,31 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
   </div>
 )}
 {item.kind === 'youtube' && (
-  <iframe width={item.width} height={item.height} src={item.src} title={item.title}
-    loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  <div class="youtube" style={`--video-ratio: ${item.width} / ${item.height}`}>
+    <a href={`https://www.youtube.com/watch?v=${item.src.split('/').at(-1)}`} data-youtube={item.src}
+      data-title={item.title} aria-label={`Play ${item.title}`}>
+      <Image src={item.poster} alt="" widths={[320, 480, 640, 960, 1280]} sizes={sizes} format="webp"
+        loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'low'} decoding="async" />
+      <span aria-hidden="true">▶</span>
+    </a>
+  </div>
 )}
 
 <script>
+  for (const preview of document.querySelectorAll<HTMLAnchorElement>('a[data-youtube]')) {
+    preview.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !preview.dataset.youtube) return;
+      event.preventDefault();
+      const player = document.createElement('iframe');
+      player.src = `${preview.dataset.youtube}?autoplay=1`;
+      player.title = preview.dataset.title ?? 'YouTube video';
+      player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      player.allowFullscreen = true;
+      preview.replaceWith(player);
+      player.focus();
+    });
+  }
+
   const mobile = matchMedia('(max-width: 700px)');
   const showPoster = (video: HTMLVideoElement) => {
     const poster = (mobile.matches && video.dataset.mobilePoster) || video.dataset.poster;
@@ -143,9 +163,18 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
 </script>
 
 <style>
-  img, video, iframe { display: block; width: 100%; height: auto; }
-  video, iframe { background: #000; }
-  iframe { border: 0; aspect-ratio: 16 / 9; }
+  img, video { display: block; width: 100%; height: auto; }
+  video { background: #000; }
+  .youtube { position: relative; aspect-ratio: var(--video-ratio); background: #000; }
+  .youtube > a { display: block; width: 100%; height: 100%; }
+  .youtube img { height: 100%; object-fit: cover; }
+  .youtube span {
+    position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+    display: grid; place-items: center; width: 3.5rem; height: 3.5rem;
+    border-radius: 50%; color: #fff; background: rgb(0 0 0 / 75%);
+  }
+  .youtube > a:is(:hover, :focus-visible) span { background: #000; }
+  .youtube :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
   .video { position: relative; }
   .video:has(.video-fallback) > video[data-src] { display: none; }
   .video-fallback { display: inline-block; padding-block: .5rem; text-decoration: underline; }
