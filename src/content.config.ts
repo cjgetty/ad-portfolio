@@ -37,6 +37,7 @@ const projects = defineCollection({
       z.object({
         kind: z.literal('youtube'),
         src: z.string().regex(youtubeEmbed, 'Use https://www.youtube-nocookie.com/embed/ followed by an 11-character video ID.'),
+        poster: image(),
         title: z.string(),
         width: z.number().positive(),
         height: z.number().positive(),
