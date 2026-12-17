@@ -11,13 +11,19 @@ test('layout contract for site pages and project drawers', async ({ page }) => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const layout = await page.getByRole('contentinfo').evaluate((footer) => {
       const main = document.querySelector('main')!;
+      const header = document.querySelector('.site-header')!;
       return {
+        edgesAligned: [header, footer].every((element) =>
+          Math.abs(element.getBoundingClientRect().left - main.getBoundingClientRect().left) <= 1
+          && Math.abs(element.getBoundingClientRect().right - main.getBoundingClientRect().right) <= 1),
         footerAtBottom: footer.getBoundingClientRect().bottom >= window.innerHeight - 1,
         footerAfterContent: footer.getBoundingClientRect().top >= main.getBoundingClientRect().bottom - 1,
         hasHorizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       };
     });
-    expect(layout, route).toEqual({ footerAtBottom: true, footerAfterContent: true, hasHorizontalOverflow: false });
+    expect(layout, route).toEqual({
+      edgesAligned: true, footerAtBottom: true, footerAfterContent: true, hasHorizontalOverflow: false,
+    });
     const bottom = await page.getByRole('contentinfo').evaluate((footer) => {
       window.scrollTo(0, document.documentElement.scrollHeight);
       return Math.abs(footer.getBoundingClientRect().bottom - window.innerHeight);
@@ -30,6 +36,21 @@ test('layout contract for site pages and project drawers', async ({ page }) => {
     const drawer = page.getByRole('dialog');
     const footer = drawer.getByRole('navigation', { name: 'Project navigation' });
     await expect(footer).toHaveCount(1);
+    const alignment = await drawer.evaluate((panel) => {
+      const title = panel.querySelector('h1')!.getBoundingClientRect();
+      const close = panel.querySelector('[data-close-panel]')!.getBoundingClientRect();
+      const figure = panel.querySelector('article > figure')!.getBoundingClientRect();
+      const nav = panel.querySelector('.project-footer')!.getBoundingClientRect();
+      return {
+        aligned: Math.abs(title.left - figure.left) <= 1 && Math.abs(close.right - figure.right) <= 1
+          && Math.abs(nav.left - figure.left) <= 1 && Math.abs(nav.right - figure.right) <= 1,
+        noOverflow: panel.scrollWidth <= panel.clientWidth + 1,
+        firstGalleryGap: figure.top - panel.querySelector('article')!.getBoundingClientRect().top,
+      };
+    });
+    expect(alignment.aligned, route).toBe(true);
+    expect(alignment.noOverflow, route).toBe(true);
+    if (/\/(design|color-baths)\/?$/.test(route)) expect(alignment.firstGalleryGap, route).toBeLessThanOrEqual(1);
     const gap = await footer.evaluate((nav) => {
       const panel = nav.closest<HTMLElement>('.panel')!;
       panel.scrollTop = panel.scrollHeight;
@@ -38,6 +59,25 @@ test('layout contract for site pages and project drawers', async ({ page }) => {
     expect(gap, route).toBeGreaterThanOrEqual(0);
     expect(gap, route).toBeLessThanOrEqual(24);
   }
+});
+
+test('layout contract for closing after next and previous project navigation', async ({ page }) => {
+  await page.goto('/');
+  const original = page.locator('#work-4');
+  await original.locator('figcaption').evaluate((caption) => caption.scrollIntoView({ block: 'center' }));
+  const scroll = await page.evaluate(() => window.scrollY);
+  await original.locator('figcaption').click();
+  const drawer = page.getByRole('dialog');
+  const navigation = drawer.getByRole('navigation', { name: 'Project navigation' });
+  await navigation.getByRole('link', { name: /Guest Favorites/ }).click();
+  await expect(drawer.getByRole('heading', { name: /Guest Favorites/ })).toBeVisible();
+  await navigation.getByRole('link', { name: /How-To/ }).click();
+  await expect(drawer.getByRole('heading', { name: /How-To/ })).toBeVisible();
+  await navigation.getByRole('link', { name: /Guest Favorites/ }).click();
+  await drawer.getByRole('link', { name: '(Close)', exact: true }).click();
+  await expect(page).toHaveURL(/\/#work-4$/);
+  await expect(original).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scroll);
 });
 
 test('layout contract for Information and contextual Colophon navigation', async ({ page }) => {
