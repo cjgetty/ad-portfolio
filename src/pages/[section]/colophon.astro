@@ -1,0 +1,26 @@
+---
+import { getEntry } from 'astro:content';
+import ColophonContent from '../../components/ColophonContent.astro';
+import InformationContent from '../../components/InformationContent.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export function getStaticPaths() {
+  return ['experiments', 'information'].map((section) => ({ params: { section } }));
+}
+
+const { section } = Astro.params;
+const information = section === 'information' ? await getEntry('site', 'information') : undefined;
+if (section === 'information' && !information) throw new Error('Information content is missing');
+const returnTo = `/${section}/#colophon-link`;
+---
+<SiteLayout
+  title="Colophon"
+  description="A short note on learning to code and the tools I used to build my portfolio."
+  section={section === 'experiments' ? 'experiments' : 'work'}
+  page={information ? 'information' : undefined}
+  panel="colophon"
+  returnTo={returnTo}
+>
+  <Fragment slot="page">{information && <InformationContent information={information} />}</Fragment>
+  <ColophonContent returnTo={returnTo} />
+</SiteLayout>

@@ -1,0 +1,51 @@
+---
+import { projectIndexHref, type ProjectSection } from '../lib/projects';
+
+interface Props {
+  current?: ProjectSection | 'information';
+  covered?: boolean;
+}
+const { current, covered = false } = Astro.props;
+const indexPath = current === 'information' ? '/information/' : current && projectIndexHref(current);
+const colophonPath = current === 'experiments' ? '/experiments/colophon/' : current === 'information' ? '/information/colophon/' : '/colophon/';
+---
+<div class="site" inert={covered} data-index-path={indexPath}>
+  <header class="site-header">
+    <a href="/">Cameron Getty</a>
+    <nav class="site-navigation" aria-label="Main navigation">
+      <a href="/" aria-current={current === 'work' ? 'page' : undefined}>Work</a>
+      <a href="/experiments/" aria-current={current === 'experiments' ? 'page' : undefined}>Experiments</a>
+      <a href="/information/" aria-current={current === 'information' ? 'page' : undefined}>Information</a>
+    </nav>
+  </header>
+  <slot />
+  <footer class="site-footer">
+    <span class="site-footer-clock">Brooklyn, NY / <time data-brooklyn-clock></time></span>
+    <a id="colophon-link" href={colophonPath}>Colophon</a>
+  </footer>
+</div>
+
+<script>
+  const clock = document.querySelector<HTMLTimeElement>('[data-brooklyn-clock]');
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  function renderClock() {
+    if (!clock) return;
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = formatter.format(now).replace(' at ', ' ');
+  }
+
+  if (clock) {
+    renderClock();
+    setInterval(renderClock, 15_000);
+  }
+</script>

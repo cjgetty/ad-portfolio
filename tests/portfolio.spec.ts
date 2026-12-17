@@ -1,5 +1,67 @@
 import { expect, test } from '@playwright/test';
 
+test('layout contract for site pages and project drawers', async ({ page }) => {
+  await page.goto('/');
+  const workRoutes = await page.locator('.work-card').evaluateAll((cards) =>
+    cards.map((card) => (card as HTMLAnchorElement).pathname));
+
+  for (const route of ['/', '/experiments/', '/information/', '/404.html']) {
+    await page.goto(route);
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const layout = await page.getByRole('contentinfo').evaluate((footer) => {
+      const main = document.querySelector('main')!;
+      return {
+        footerAtBottom: footer.getBoundingClientRect().bottom >= window.innerHeight - 1,
+        footerAfterContent: footer.getBoundingClientRect().top >= main.getBoundingClientRect().bottom - 1,
+        hasHorizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+    });
+    expect(layout, route).toEqual({ footerAtBottom: true, footerAfterContent: true, hasHorizontalOverflow: false });
+    const bottom = await page.getByRole('contentinfo').evaluate((footer) => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      return Math.abs(footer.getBoundingClientRect().bottom - window.innerHeight);
+    });
+    expect(bottom, route).toBeLessThanOrEqual(1);
+  }
+
+  for (const route of [...workRoutes, '/experiments/color-baths/']) {
+    await page.goto(route);
+    const drawer = page.getByRole('dialog');
+    const footer = drawer.getByRole('navigation', { name: 'Project navigation' });
+    await expect(footer).toHaveCount(1);
+    const gap = await footer.evaluate((nav) => {
+      const panel = nav.closest<HTMLElement>('.panel')!;
+      panel.scrollTop = panel.scrollHeight;
+      return panel.getBoundingClientRect().bottom - nav.getBoundingClientRect().bottom;
+    });
+    expect(gap, route).toBeGreaterThanOrEqual(0);
+    expect(gap, route).toBeLessThanOrEqual(24);
+  }
+});
+
+test('layout contract for Information and contextual Colophon navigation', async ({ page }) => {
+  await page.goto('/experiments/');
+  const mainNav = page.getByRole('navigation', { name: 'Main navigation' });
+  await mainNav.getByRole('link', { name: 'Information' }).click();
+  await expect(page).toHaveURL(/\/information\/$/);
+  await expect(mainNav.getByRole('link', { name: 'Information' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.work-grid, .overlay')).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('img')).toBeVisible();
+  await page.goBack();
+  await expect(mainNav.getByRole('link', { name: 'Experiments' })).toHaveAttribute('aria-current', 'page');
+
+  for (const route of ['/experiments/', '/information/']) {
+    await page.goto(route);
+    const link = page.getByRole('link', { name: 'Colophon', exact: true });
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${route}colophon/$`));
+    await expect(page.locator('.site[inert]')).toHaveAttribute('data-index-path', route);
+    await page.getByRole('dialog', { name: 'Colophon' }).getByRole('link', { name: '(Close)' }).click();
+    await expect(link).toBeFocused();
+  }
+});
+
 test('YouTube connects only after a visitor activates a film', async ({ page }) => {
   const embeds: string[] = [];
   await page.route(/https:\/\/www\.youtube-nocookie\.com\/embed\//, async (route) => {

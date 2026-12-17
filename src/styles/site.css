@@ -54,14 +54,22 @@ body {
 a { color: inherit; text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-[data-drawer-pointer-focus] :is([data-close-panel], .work-card, #information-link, #colophon-link):focus {
+[data-drawer-pointer-focus] :is([data-close-panel], .work-card, #colophon-link):focus {
   outline: none;
 }
 figure, h1 { margin: 0; }
 h1, h2 { font-size: inherit; }
 h1 { font-weight: 400; }
 
-.site { padding-inline: var(--edge); }
+.site {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  padding-inline: var(--edge);
+}
+.site > main { flex: 1 0 auto; }
+.page-title { font-size: var(--title); font-weight: 500; }
 
 .site-header {
   display: flex;
@@ -103,7 +111,7 @@ h1 { font-weight: 400; }
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  margin-top: var(--gap);
+  padding-top: var(--gap);
   padding-bottom: var(--edge);
   font-size: var(--caption);
   font-weight: 450;
@@ -167,6 +175,9 @@ h1 { font-weight: 400; }
 .panel-header > a { flex: 0 0 auto; max-width: 50%; }
 
 .project-content { padding-bottom: 1.25rem; }
+.panel.project, .project-content { display: flex; flex-direction: column; }
+.panel.project > .panel-header { flex: none; }
+.panel.project > .project-content { flex: 1 0 auto; }
 .project-content > figure ~ figure { margin-top: 1rem; }
 .tagline {
   display: grid;
@@ -206,6 +217,7 @@ h1 { font-weight: 400; }
   align-items: start;
   gap: 1rem;
   padding-top: 1rem;
+  margin-top: auto;
   font-size: var(--caption);
 }
 
