@@ -7,7 +7,6 @@ const { information } = Astro.props;
 const { Content } = await render(information);
 ---
 <main>
-  <h1 class="page-title">{information.data.title}</h1>
   <div class="information-content">
     <div class="bio"><Content /></div>
     <Image src={information.data.portrait} alt={information.data.portraitAlt}
