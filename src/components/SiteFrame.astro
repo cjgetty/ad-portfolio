@@ -4,14 +4,15 @@ import { projectIndexHref, type ProjectSection } from '../lib/projects';
 interface Props {
   current?: ProjectSection | 'information';
   covered?: boolean;
+  home?: boolean;
 }
-const { current, covered = false } = Astro.props;
+const { current, covered = false, home = false } = Astro.props;
 const indexPath = current === 'information' ? '/information/' : current && projectIndexHref(current);
 const colophonPath = current === 'experiments' ? '/experiments/colophon/' : current === 'information' ? '/information/colophon/' : '/colophon/';
 ---
 <div class="site" inert={covered} data-index-path={indexPath}>
   <header class="site-header">
-    <a href="/">Cameron Getty</a>
+    {home ? <h1><a href="/">Cameron Getty</a></h1> : <a href="/">Cameron Getty</a>}
     <nav class="site-navigation" aria-label="Main navigation">
       <a href="/" aria-current={current === 'work' ? 'page' : undefined}>Work</a>
       <a href="/experiments/" aria-current={current === 'experiments' ? 'page' : undefined}>Experiments</a>
