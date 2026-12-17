@@ -138,7 +138,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
               from: location.href,
               to: destination,
               top: backdropTop ?? window.scrollY,
-              hash: isReturn ? returnHash : undefined,
+              hash: returnHash,
               indexPath,
             }));
           } catch {
@@ -158,14 +158,15 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
             const { from, to, top, hash, indexPath } = JSON.parse(saved);
             if (index.dataset.indexPath === indexPath && document.referrer && activation.from?.url === from && location.href === to && Number.isFinite(top)) {
               const panel = document.querySelector('.panel');
-              returnHash = panel?.querySelector('[data-close-panel]')?.hash;
+              const panelReturnHash = panel?.querySelector('[data-close-panel]')?.hash;
+              returnHash = panel ? hash ?? panelReturnHash : undefined;
               index.setAttribute('data-restored-scroll', '');
               window.scrollTo({ top, behavior: 'instant' });
               if (panel) backdropTop = top;
-              if (panel && returnHash) {
+              if (panelReturnHash) {
                 // A real fragment navigation can scroll again after pagereveal.
                 for (const link of document.querySelectorAll('.overlay a[href]')) {
-                  if (link.origin === location.origin && link.pathname === indexPath && link.hash === returnHash) {
+                  if (link.origin === location.origin && link.pathname === indexPath && link.hash === panelReturnHash) {
                     link.href = indexPath;
                   }
                 }

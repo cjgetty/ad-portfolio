@@ -274,7 +274,7 @@ h1 { font-weight: 400; }
   .project-copy { width: 100%; max-width: 45rem; margin-inline: auto; }
   .project-details-copy.project-copy { width: 100%; }
   .editorial > figure ~ figure { margin-top: 3.75rem; }
-  .editorial > figure:last-of-type { margin-top: 5rem; }
+  .editorial > figure ~ figure:last-of-type { margin-top: 5rem; }
   .information-content { display: block; }
   .information-content img { width: 71.5%; max-width: 32rem; margin: 1rem 0 0; }
 }
