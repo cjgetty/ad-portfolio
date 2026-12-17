@@ -15,6 +15,7 @@ interface Props {
   returnTo?: string;
   section?: ProjectSection;
   page?: 'information';
+  deferBackdropCovers?: boolean;
 }
 const {
   title,
@@ -25,6 +26,7 @@ const {
   returnTo = '/',
   section = 'work',
   page,
+  deferBackdropCovers = false,
 } = Astro.props;
 const projects = (await getProjects()).filter((project) => project.data.section === section);
 const siteUrl = Astro.site ?? new URL('https://camerongetty.com');
@@ -187,7 +189,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
   <body class:list={[panel && 'panel-open']}>
     <SiteFrame current={page ?? section} covered={Boolean(panel)}>
       {page ? <slot name="page" /> : (
-        <PortfolioIndex projects={projects} covered={Boolean(panel)} section={section} />
+        <PortfolioIndex projects={projects} covered={Boolean(panel)} section={section} deferCovers={deferBackdropCovers} />
       )}
     </SiteFrame>
     {panel && (
