@@ -19,6 +19,7 @@ const projects = defineCollection({
       z.object({
         kind: z.literal('video'),
         src: z.string().regex(mediaPath, 'Use a local /media/ path ending in .mp4 or .webm.'),
+        mobileSrc: z.string().regex(mediaPath).optional(),
         title: z.string(),
         width: z.number().positive(),
         height: z.number().positive(),

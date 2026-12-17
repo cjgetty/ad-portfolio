@@ -22,6 +22,8 @@ Run `npx playwright install chromium` once to download the test browser, then ru
 
 The Portfolio checks workflow runs Astro and Playwright checks on pull requests and pushes to `master`. Failed browser tests save traces in the workflow artifacts. Cloudflare Pages handles deployments separately.
 
+The Latin WOFF2 subsets in `src/assets/fonts` derive from the full Inter and Source Serif 4 files in the same folder. The serif subset uses the internal name Studio Serif 4 to respect Adobe’s reserved font name. Keep each subset’s character coverage in sync with its `unicode-range` in `src/styles/site.css` when regenerating it.
+
 ## Edit the portfolio
 
 - `src/content/projects/` contains one MDX file per project. The fields between the opening and closing `---` lines hold the route, list position, title, client, SEO description, year, cover, and gallery details. Add concise descriptions for cover and gallery images; blank descriptions fail content validation. The writing below those fields is ordinary Markdown.

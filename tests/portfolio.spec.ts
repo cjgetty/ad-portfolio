@@ -1,5 +1,40 @@
 import { expect, test } from '@playwright/test';
 
+test('Japan TV autoplays the viewport-appropriate opening film with subtitles', async ({ page }) => {
+  await page.goto('/airbnb-japan-tv/');
+  const film = page.locator('.panel video[data-autoplay]');
+  const mobile = await page.evaluate(() => matchMedia('(max-width: 700px)').matches);
+  await expect(film).toHaveAttribute('src', mobile ? '/media/japan-tv-01-mobile.mp4' : '/media/japan-tv-01.mp4');
+  await expect(film.locator('track[default]')).toHaveAttribute('srclang', 'en');
+  await expect.poll(() => film.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
+  expect(await film.evaluate((video: HTMLVideoElement) => video.videoHeight)).toBe(mobile ? 720 : 1080);
+});
+
+for (const [slug, poster] of [['how-to', 'poster-how-to-0-0'], ['guest-favorites', 'poster-guest-favorites-0-0']]) {
+  test(`${slug} loads its opening poster before the Work backdrop`, async ({ page }) => {
+    let releasePoster!: () => void;
+    const holdPoster = new Promise<void>((resolve) => { releasePoster = resolve; });
+    const posterUrl = new RegExp(`/_astro/${poster}\\.`);
+    await page.route(posterUrl, async (route) => {
+      await holdPoster;
+      await route.continue();
+    });
+    const backdropRequest = page.waitForRequest(/\/_astro\/cover-1\./);
+    const firstRequest = page.waitForRequest(posterUrl);
+    try {
+      await page.goto(`/${slug}/`, { waitUntil: 'domcontentloaded' });
+      await firstRequest;
+      await expect(page.locator('.panel video[data-poster-priority]')).toHaveAttribute('poster', posterUrl);
+      await expect(page.locator('.site .work-cover img')).toHaveCount(0);
+      await expect(page.locator('.site template[data-deferred-cover]').first()).toBeAttached();
+    } finally {
+      releasePoster();
+    }
+    await backdropRequest;
+    await expect(page.locator('#work-1 img')).toBeAttached();
+  });
+}
+
 test('layout contract for site pages and project drawers', async ({ page }) => {
   await page.goto('/');
   const workRoutes = await page.locator('.work-card').evaluateAll((cards) =>

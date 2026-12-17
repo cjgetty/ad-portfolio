@@ -36,7 +36,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
     {priority && mobilePoster && <link rel="preload" as="image" href={mobilePoster.src}
       media="(max-width: 700px)" fetchpriority="high" />}
     <video poster={!mobilePoster && (item.autoplay || priority) ? inlinePoster?.src : undefined}
-      data-src={item.src} data-poster={inlinePoster?.src} data-mobile-poster={mobilePoster?.src}
+      data-src={item.src} data-mobile-src={item.mobileSrc} data-poster={inlinePoster?.src} data-mobile-poster={mobilePoster?.src}
       data-poster-priority={priority || undefined}
       width={item.width} height={item.height} aria-label={item.title}
       controls playsinline muted={item.muted || item.autoplay} loop={item.loop}
@@ -96,7 +96,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
   const loadDeferredVideo = (video: HTMLVideoElement) => {
     if (!video.dataset.src) return;
     showPoster(video);
-    video.src = video.dataset.src;
+    video.src = (mobile.matches && video.dataset.mobileSrc) || video.dataset.src;
     delete video.dataset.src;
   };
 

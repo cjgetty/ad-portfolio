@@ -22,12 +22,40 @@
   font-display: swap;
 }
 
+/* Prefer the smaller files for Latin text. The full faces above cover other glyphs. */
+@font-face {
+  font-family: Inter;
+  src: url("../assets/fonts/InterVariable-Latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0020-024F, U+2000-206F, U+20A0-20CF, U+2122, U+2190, U+2192, U+21B5, U+2212, U+25B6;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("../assets/fonts/InterVariable-Italic-Latin.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0020-024F, U+2000-206F, U+20A0-20CF, U+2122, U+2190, U+2192, U+21B5, U+2212, U+25B6;
+}
+
+@font-face {
+  font-family: "Studio Serif 4";
+  src: url("../assets/fonts/StudioSerif4Variable-Italic-Latin.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0020-024F, U+2000-206F, U+20A0-20CF, U+2122, U+2190, U+2192, U+21B5, U+2212, U+25B6;
+}
+
 :root {
   color-scheme: light;
   --paper: #fff;
   --ink: #262626;
   --sans: Inter, Arial, sans-serif;
-  --display: "Source Serif 4", Georgia, serif;
+  --display: "Studio Serif 4", "Source Serif 4", Georgia, serif;
   --text: .9375rem;
   --caption: .8125rem;
   --title: 1.0625rem;
@@ -189,6 +217,7 @@ h1 { font-weight: 400; }
   font: italic 300 var(--quote)/var(--leading) var(--display);
 }
 .tagline span { display: block; }
+.tagline :lang(ja) { font-family: Georgia, serif; }
 .project-content[data-project="airbnb-japan-tv"] { --tagline-space: 17rem; }
 .project-content[data-project="don't-just-see-a-place"] { --tagline-space: 12.25rem; }
 .project-content[data-project="guest-favorites"] { --tagline-space: 9.5rem; }

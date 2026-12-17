@@ -35,6 +35,7 @@ const returnTo = projectIndexHref(data.section) + '#work-' + data.order;
   socialImage={data.cover}
   socialImageAlt={data.coverAlt}
   panel="project"
+  deferBackdropCovers={data.slug === 'how-to' || data.slug === 'guest-favorites'}
   section={data.section}
   returnTo={returnTo}>
   <header class="panel-header">

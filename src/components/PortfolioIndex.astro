@@ -5,10 +5,13 @@ import { projectHref, projectNumber, type Project, type ProjectSection } from '.
 interface Props {
   projects: Project[];
   covered: boolean;
+  deferCovers?: boolean;
   section: ProjectSection;
 }
-const { projects, covered, section } = Astro.props;
+const { projects, covered, section, deferCovers = false } = Astro.props;
 const experimentIndex = section === 'experiments';
+const coverWidths = [360, 480, 600, 750, 900, 1080, 1200, 1500];
+const coverSizes = '(max-width: 700px) calc(100vw - 3.5rem), calc(50vw - clamp(1rem, 1.8vw, 2rem) - clamp(.625rem, 1.64vw, 2.25rem))';
 // The live grid uses independently stacked columns.
 const columns = [
   projects.filter(({ data }, index) => experimentIndex ? index % 2 === 0 : [1, 5, 6].includes(data.order)),
@@ -20,10 +23,17 @@ const columns = [
       {column.map((project) => <a class="work-card" href={projectHref(project)}
         id={'work-' + project.data.order} style={`--order: ${project.data.order}`}>
         <figure>
-          <div class="work-cover">
-            <Image src={project.data.cover} alt={project.data.coverAlt} widths={[360, 600, 900, 1200, 1500]}
-              sizes="(max-width: 700px) 94vw, 47vw" format="webp"
-              loading={project.data.order <= 2 ? 'eager' : 'lazy'} fetchpriority={covered ? 'low' : undefined} />
+          <div class="work-cover" style={deferCovers ? `aspect-ratio: ${project.data.cover.width} / ${project.data.cover.height}` : undefined}>
+            {deferCovers ? (
+              <template data-deferred-cover>
+                <Image src={project.data.cover} alt={project.data.coverAlt} widths={coverWidths}
+                  sizes={coverSizes} format="webp" quality={76} loading="lazy" fetchpriority="low" />
+              </template>
+            ) : (
+              <Image src={project.data.cover} alt={project.data.coverAlt} widths={coverWidths}
+                sizes={coverSizes} format="webp" quality={76}
+                loading={project.data.order <= 2 ? 'eager' : 'lazy'} fetchpriority={covered ? 'low' : undefined} />
+            )}
             {!covered && project.data.coverVideo && (
               <video data-cover-src={project.data.coverVideo} muted playsinline loop preload="none" aria-hidden="true"></video>
             )}
@@ -35,6 +45,24 @@ const columns = [
   </main>
 
 <script>
+  const deferredCovers = document.querySelectorAll<HTMLTemplateElement>('template[data-deferred-cover]');
+  if (deferredCovers.length) {
+    const poster = document.querySelector<HTMLVideoElement>('.panel video[data-poster-priority]');
+    const src = (matchMedia('(max-width: 700px)').matches && poster?.dataset.mobilePoster) || poster?.dataset.poster;
+    const revealCovers = () => {
+      deferredCovers.forEach((cover) => cover.replaceWith(cover.content));
+    };
+    if (src) {
+      const image = new Image();
+      image.src = src;
+      void image.decode().catch(() => {}).then(() => {
+        requestAnimationFrame(() => requestAnimationFrame(revealCovers));
+      });
+    } else {
+      revealCovers();
+    }
+  }
+
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const coverObserver = new IntersectionObserver((entries) => {
     for (const { target, intersectionRatio } of entries) {
