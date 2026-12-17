@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import PortfolioIndex from '../components/PortfolioIndex.astro';
+import SiteFrame from '../components/SiteFrame.astro';
 import { getProjects } from '../lib/projects';
 import type { Project, ProjectSection } from '../lib/projects';
 import '../styles/site.css';
@@ -10,9 +11,10 @@ interface Props {
   description?: string;
   socialImage?: Project['data']['cover'];
   socialImageAlt?: string;
-  panel?: 'project' | 'information' | 'colophon';
+  panel?: 'project' | 'colophon';
   returnTo?: string;
   section?: ProjectSection;
+  page?: 'information';
 }
 const {
   title,
@@ -22,10 +24,12 @@ const {
   panel,
   returnTo = '/',
   section = 'work',
+  page,
 } = Astro.props;
 const projects = (await getProjects()).filter((project) => project.data.section === section);
 const siteUrl = Astro.site ?? new URL('https://camerongetty.com');
-const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonicalPath = panel === 'colophon' ? '/colophon/'
+  : Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalUrl = new URL(canonicalPath, siteUrl);
 const socialImageSource = socialImage ?? projects[0]?.data.cover;
 const socialImageOutput = socialImageSource
@@ -85,7 +89,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
         const scrollKey = 'portfolio-backdrop-scroll';
         const pointerFocusKey = 'portfolio-drawer-pointer-focus';
         const pointerFocusAttribute = 'data-drawer-pointer-focus';
-        const drawerLinks = '.work-card, #information-link, #colophon-link, [data-close-panel], .veil, .project-footer a';
+        const drawerLinks = '.work-card, #colophon-link, [data-close-panel], .veil, .project-footer a';
         const navigationTarget = (url) => url.pathname.replace(/\/$/, '') + url.search + url.hash;
         const clearPointerFocus = () => document.documentElement.removeAttribute(pointerFocusAttribute);
         let backdropTop;
@@ -125,7 +129,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
           if (activation?.navigationType !== 'push' || !destination) return;
           const url = new URL(destination);
           const indexPath = document.querySelector('.site')?.dataset.indexPath;
-          const isIndex = url.pathname === '/' || url.pathname === '/experiments/' || url.pathname === '/experiments';
+          const isIndex = /^\/(?:experiments\/?|information\/?)?$/.test(url.pathname);
           const isReturn = url.pathname === indexPath;
           if (url.origin !== location.origin || (isIndex && (!isReturn || backdropTop === undefined))) return;
 
@@ -165,7 +169,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
                     link.href = indexPath;
                   }
                 }
-              } else if (!panel && typeof hash === 'string' && /^#(?:work-\d+|information-link|colophon-link)$/.test(hash)) {
+              } else if (!panel && typeof hash === 'string' && /^#(?:work-\d+|colophon-link)$/.test(hash)) {
                 history.replaceState(history.state, '', hash);
                 document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
               }
@@ -180,7 +184,11 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
     </script>
   </head>
   <body class:list={[panel && 'panel-open']}>
-    <PortfolioIndex projects={projects} covered={Boolean(panel)} section={section} />
+    <SiteFrame current={page ?? section} covered={Boolean(panel)}>
+      {page ? <slot name="page" /> : (
+        <PortfolioIndex projects={projects} covered={Boolean(panel)} section={section} />
+      )}
+    </SiteFrame>
     {panel && (
       <div class="overlay">
         <a class="veil" href={returnTo} tabindex="-1" aria-hidden="true"></a>
@@ -214,7 +222,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
         first?.focus();
       }
     });
-  } else if (/^#(?:work-\d+|information-link|colophon-link)$/.test(location.hash)) {
+  } else if (/^#(?:work-\d+|colophon-link)$/.test(location.hash)) {
     document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
   }
 </script>

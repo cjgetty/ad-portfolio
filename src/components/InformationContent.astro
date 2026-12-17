@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props { information: CollectionEntry<'site'> }
+const { information } = Astro.props;
+const { Content } = await render(information);
+---
+<main>
+  <h1 class="page-title">{information.data.title}</h1>
+  <div class="information-content">
+    <div class="bio"><Content /></div>
+    <Image src={information.data.portrait} alt={information.data.portraitAlt}
+      widths={[400, 650, 900, 1200]} sizes="(max-width: 700px) 62vw, 35vw" format="webp" />
+  </div>
+</main>

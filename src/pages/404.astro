@@ -1,4 +1,5 @@
 ---
+import SiteFrame from '../components/SiteFrame.astro';
 import '../styles/site.css';
 ---
 
@@ -13,24 +14,15 @@ import '../styles/site.css';
     <title>Page not found | Cameron Getty</title>
   </head>
   <body>
-    <div class="site">
-      <header class="site-header">
-        <a href="/">Cameron Getty</a>
-        <nav class="site-navigation" aria-label="Main navigation">
-          <a href="/">Work</a>
-          <a href="/experiments/">Experiments</a>
-          <a href="/information/">Information</a>
-        </nav>
-      </header>
+    <SiteFrame>
       <main>
-        <h1>Page not found</h1>
+        <h1 class="page-title">Page not found</h1>
         <p><a href="/">Return to projects</a></p>
       </main>
-    </div>
+    </SiteFrame>
   </body>
 </html>
 
 <style>
-  h1 { font-size: var(--title); font-weight: 500; }
   main a { text-decoration: underline; }
 </style>

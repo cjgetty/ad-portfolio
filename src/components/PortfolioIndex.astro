@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { projectHref, projectIndexHref, projectNumber, type Project, type ProjectSection } from '../lib/projects';
+import { projectHref, projectNumber, type Project, type ProjectSection } from '../lib/projects';
 
 interface Props {
   projects: Project[];
@@ -15,15 +15,6 @@ const columns = [
   projects.filter(({ data }, index) => experimentIndex ? index % 2 !== 0 : ![1, 5, 6].includes(data.order)),
 ];
 ---
-<div class="site" inert={covered} data-index-path={projectIndexHref(section)}>
-  <header class="site-header">
-    <a href="/">Cameron Getty</a>
-    <nav class="site-navigation" aria-label="Main navigation">
-      <a href="/" aria-current={section === 'work' ? 'page' : undefined}>Work</a>
-      <a href="/experiments/" aria-current={experimentIndex ? 'page' : undefined}>Experiments</a>
-      <a id="information-link" href="/information">Information</a>
-    </nav>
-  </header>
   <main class="work-grid" aria-label={experimentIndex ? 'Experiments' : 'Selected projects'}>
     {columns.map((column) => <div class="work-column">
       {column.map((project) => <a class="work-card" href={projectHref(project)}
@@ -42,11 +33,7 @@ const columns = [
       </a>)}
     </div>)}
   </main>
-  <footer class="site-footer">
-    <span class="site-footer-clock">Brooklyn, NY / <time data-brooklyn-clock></time></span>
-    <a id="colophon-link" href="/colophon">Colophon</a>
-  </footer>
-</div>
+
 <script>
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const coverObserver = new IntersectionObserver((entries) => {
@@ -120,26 +107,4 @@ const columns = [
     }
   }
 
-  const clock = document.querySelector<HTMLTimeElement>('[data-brooklyn-clock]');
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-
-  function renderClock() {
-    if (!clock) return;
-    const now = new Date();
-    clock.dateTime = now.toISOString();
-    clock.textContent = formatter.format(now).replace(' at ', ' ');
-  }
-
-  if (clock) {
-    renderClock();
-    setInterval(renderClock, 15_000);
-  }
 </script>

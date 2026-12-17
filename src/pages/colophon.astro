@@ -1,4 +1,5 @@
 ---
+import ColophonContent from '../components/ColophonContent.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 
 const returnTo = '/#colophon-link';
@@ -10,54 +11,5 @@ const returnTo = '/#colophon-link';
   panel="colophon"
   returnTo={returnTo}
 >
-  <header class="panel-header">
-    <h1 id="panel-title">Colophon</h1>
-    <a href={returnTo} data-close-panel>(Close)</a>
-  </header>
-
-  <div class="colophon-copy project-copy">
-    <p>I’m an art director learning to code. This site gave me a reason to get into the details myself, one type size, image, or interaction at a time.</p>
-
-    <h2>Stack</h2>
-    <dl>
-      <dt>Site</dt>
-      <dd><a href="https://astro.build/">Astro</a>, <a href="https://www.typescriptlang.org/">TypeScript</a>, <a href="https://mdxjs.com/">MDX</a>, and <a href="https://developer.mozilla.org/en-US/docs/Web/CSS">custom CSS</a></dd>
-      <dt>Hosting</dt>
-      <dd><a href="https://pages.cloudflare.com/">Cloudflare Pages</a></dd>
-      <dt>Source</dt>
-      <dd><a href="https://github.com/cjgetty/ad-portfolio">Portfolio repository on GitHub</a></dd>
-    </dl>
-
-    <h2>Type and tools</h2>
-    <dl>
-      <dt>Type</dt>
-      <dd><a href="https://rsms.me/inter/">Inter</a> and <a href="https://adobe-fonts.github.io/source-serif/">Source Serif 4 Italic</a></dd>
-      <dt>Gallery</dt>
-      <dd><a href="https://photoswipe.com/">PhotoSwipe</a></dd>
-      <dt>Media</dt>
-      <dd><a href="https://ffmpeg.org/">FFmpeg</a> for video and <a href="https://github.com/openai/whisper">Whisper</a> for caption drafts</dd>
-      <dt>Testing</dt>
-      <dd><a href="https://playwright.dev/">Playwright</a></dd>
-    </dl>
-  </div>
+  <ColophonContent returnTo={returnTo} />
 </SiteLayout>
-
-<style>
-  .colophon-copy {
-    width: auto;
-    max-width: 56ch;
-    margin: 1.5rem 0 2.5rem;
-  }
-
-  .colophon-copy > p { margin-top: 0; }
-
-  .colophon-copy dl {
-    display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr);
-    gap: .45rem 1rem;
-    margin: 0;
-  }
-
-  .colophon-copy dt { color: #595959; }
-  .colophon-copy dd { margin: 0; }
-</style>
