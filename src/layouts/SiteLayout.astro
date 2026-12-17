@@ -19,7 +19,7 @@ interface Props {
 }
 const {
   title,
-  description = 'Selected work by Cameron Getty, a New York-based art director and photo editor working across campaigns and editorial photography.',
+  description = 'Cameron Getty is a New York-based Photo Art Director and photo editor. Explore his portfolio of Airbnb campaigns, WIRED editorial work, and design experiments.',
   socialImage,
   socialImageAlt,
   panel,
@@ -39,7 +39,9 @@ const socialImageOutput = socialImageSource
   : undefined;
 const socialImageUrl = socialImageOutput ? new URL(socialImageOutput.src, siteUrl).href : undefined;
 const resolvedSocialImageAlt = socialImageAlt ?? projects[0]?.data.coverAlt;
-const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Director';
+const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Photo Art Director & Photo Editor';
+const personId = `${siteUrl.href}#person`;
+const isProfile = page === 'information' && !panel;
 ---
 <!doctype html>
 <html lang="en">
@@ -68,21 +70,28 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
       '@graph': [
         {
           '@type': 'Person',
-          '@id': `${siteUrl.href}#person`,
+          '@id': personId,
           name: 'Cameron Getty',
           url: siteUrl.href,
           jobTitle: 'Art Director and Photo Editor',
           address: { '@type': 'PostalAddress', addressLocality: 'New York', addressCountry: 'US' },
-          sameAs: ['https://instagram.com/cameronjgetty'],
+          sameAs: ['https://instagram.com/cameronjgetty', 'https://www.linkedin.com/in/cameronjgetty'],
+          ...(isProfile && socialImageUrl ? { image: socialImageUrl } : {}),
         },
         {
           '@type': 'WebSite',
           '@id': `${siteUrl.href}#website`,
           url: siteUrl.href,
           name: 'Cameron Getty',
-          publisher: { '@id': `${siteUrl.href}#person` },
+          publisher: { '@id': personId },
           inLanguage: 'en',
         },
+        ...(isProfile ? [{
+          '@type': 'ProfilePage',
+          '@id': `${canonicalUrl.href}#profile`,
+          url: canonicalUrl.href,
+          mainEntity: { '@id': personId },
+        }] : []),
       ],
     })} />
     <script is:inline>
@@ -187,7 +196,7 @@ const pageTitle = title ? `${title} | Cameron Getty` : 'Cameron Getty — Art Di
     </script>
   </head>
   <body class:list={[panel && 'panel-open']}>
-    <SiteFrame current={page ?? section} covered={Boolean(panel)}>
+    <SiteFrame current={page ?? section} covered={Boolean(panel)} home={canonicalPath === '/'}>
       {page ? <slot name="page" /> : (
         <PortfolioIndex projects={projects} covered={Boolean(panel)} section={section} deferCovers={deferBackdropCovers} />
       )}
