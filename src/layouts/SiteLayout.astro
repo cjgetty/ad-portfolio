@@ -196,7 +196,7 @@ const isProfile = page === 'information' && !panel;
     </script>
   </head>
   <body class:list={[panel && 'panel-open']}>
-    <SiteFrame current={page ?? section} covered={Boolean(panel)} home={canonicalPath === '/'}>
+    <SiteFrame current={page ?? section} covered={Boolean(panel)} nameHeading={canonicalPath === '/' || isProfile}>
       {page ? <slot name="page" /> : (
         <PortfolioIndex projects={projects} covered={Boolean(panel)} section={section} deferCovers={deferBackdropCovers} />
       )}
