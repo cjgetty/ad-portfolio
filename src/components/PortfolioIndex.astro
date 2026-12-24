@@ -19,6 +19,12 @@ const columns = [
 ];
 ---
   <main class="work-grid" aria-label={experimentIndex ? 'Experiments' : 'Selected projects'}>
+    {!experimentIndex && (
+      <p class="home-intro">
+        Photo art director and editor in Brooklyn. Campaigns for Airbnb, editorial for WIRED.
+        Available for freelance and full-time work. <a href="mailto:cameronjgetty@gmail.com">Email me</a>
+      </p>
+    )}
     {columns.map((column) => <div class="work-column">
       {column.map((project) => <a class="work-card" href={projectHref(project)}
         id={'work-' + project.data.order} style={`--order: ${project.data.order}`}>
@@ -43,6 +49,14 @@ const columns = [
       </a>)}
     </div>)}
   </main>
+
+<style>
+  .home-intro { grid-column: 1 / -1; max-width: 53ch; margin: 0; line-height: var(--prose-leading); }
+  .home-intro a { text-decoration: underline; }
+  @media (max-width: 700px) {
+    .home-intro { margin-bottom: 1rem; }
+  }
+</style>
 
 <script>
   const deferredCovers = document.querySelectorAll<HTMLTemplateElement>('template[data-deferred-cover]');

@@ -98,7 +98,7 @@ test('layout contract for site pages and project drawers', async ({ page }) => {
 
 test('layout contract for closing after next and previous project navigation', async ({ page }) => {
   await page.goto('/');
-  const original = page.locator('#work-4');
+  const original = page.locator('#work-5');
   await original.locator('figcaption').evaluate((caption) => caption.scrollIntoView({ block: 'center' }));
   const scroll = await page.evaluate(() => window.scrollY);
   await original.locator('figcaption').click();
@@ -110,7 +110,7 @@ test('layout contract for closing after next and previous project navigation', a
   await expect(drawer.getByRole('heading', { name: /How-To/ })).toBeVisible();
   await navigation.getByRole('link', { name: /Guest Favorites/ }).click();
   await drawer.getByRole('link', { name: '(Close)', exact: true }).click();
-  await expect(page).toHaveURL(/\/#work-4$/);
+  await expect(page).toHaveURL(/\/#work-5$/);
   await expect(original).toBeFocused();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scroll);
 });
@@ -253,7 +253,7 @@ test('the WIRED viewer takes focus after a click or tap and restores it on close
 
 test('opening, closing, and browser Back preserve the homepage scroll', async ({ page }) => {
   await page.goto('/');
-  const project = page.locator('#work-4');
+  const project = page.locator('#work-5');
   const caption = project.locator('figcaption');
   await page.evaluate(() => document.fonts.ready);
   await caption.evaluate((element) => element.scrollIntoView({ block: 'center' }));
@@ -268,7 +268,7 @@ test('opening, closing, and browser Back preserve the homepage scroll', async ({
   await expect.poll(() => drawer.evaluate((element) => element.scrollTop)).toBe(0);
 
   await drawer.getByRole('link', { name: '(Close)', exact: true }).click();
-  await expect(page).toHaveURL(/\/#work-4$/);
+  await expect(page).toHaveURL(/\/#work-5$/);
   await expect(project).toBeFocused();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
 
@@ -277,7 +277,7 @@ test('opening, closing, and browser Back preserve the homepage scroll', async ({
   await expect(page).toHaveURL(/\/how-to\/?$/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
   await page.goBack();
-  await expect(page).toHaveURL(/\/#work-4$/);
+  await expect(page).toHaveURL(/\/#work-5$/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
 });
 

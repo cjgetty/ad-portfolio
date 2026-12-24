@@ -101,7 +101,12 @@ if (layout === 'rows') {
         priority={prioritizeFirst && index === 0} playbackFeedback={playbackFeedback} /></div>)}
     </div>
   )}
-  {credit && <figcaption><a href={credit.href}><i>{credit.title}</i><br />{credit.byline}</a></figcaption>}
+  {credit && (
+    <figcaption>
+      {credit.note && <p class="story-note">{credit.note}</p>}
+      <a href={credit.href}><i>{credit.title}</i><br />{credit.byline}</a>
+    </figcaption>
+  )}
 </figure>
 
 <script>
@@ -232,6 +237,7 @@ if (layout === 'rows') {
 <style>
   figure { margin: 0; }
   figcaption { margin-top: 1rem; text-align: center; }
+  .story-note { max-width: 56ch; margin: 0 auto .75rem; line-height: var(--prose-leading); }
   .gallery { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .625rem; }
   .rows { display: grid; gap: .625rem; }
   .row { display: flex; gap: .625rem; }
