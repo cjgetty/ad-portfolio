@@ -33,7 +33,7 @@ const siteUrl = Astro.site ?? new URL('https://camerongetty.com');
 const canonicalPath = panel === 'colophon' ? '/colophon/'
   : Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalUrl = new URL(canonicalPath, siteUrl);
-const socialImageSource = socialImage ?? projects[0]?.data.cover;
+const socialImageSource = socialImage ?? projects[0]?.data.socialCover ?? projects[0]?.data.cover;
 const socialImageOutput = socialImageSource
   ? await getImage({ src: socialImageSource, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })
   : undefined;
@@ -102,6 +102,7 @@ const isProfile = page === 'information' && !panel;
         const pointerFocusAttribute = 'data-drawer-pointer-focus';
         const drawerLinks = '.work-card, #colophon-link, [data-close-panel], .veil, .project-footer a';
         const navigationTarget = (url) => url.pathname.replace(/\/$/, '') + url.search + url.hash;
+        const isFullPage = (path) => /^\/(?:experiments\/?|information\/?)?$/.test(path);
         const clearPointerFocus = () => document.documentElement.removeAttribute(pointerFocusAttribute);
         let backdropTop;
         let returnHash;
@@ -140,7 +141,7 @@ const isProfile = page === 'information' && !panel;
           if (activation?.navigationType !== 'push' || !destination) return;
           const url = new URL(destination);
           const indexPath = document.querySelector('.site')?.dataset.indexPath;
-          const isIndex = /^\/(?:experiments\/?|information\/?)?$/.test(url.pathname);
+          const isIndex = isFullPage(url.pathname);
           const isReturn = url.pathname === indexPath;
           if (url.origin !== location.origin || (isIndex && (!isReturn || backdropTop === undefined))) return;
 
@@ -190,7 +191,13 @@ const isProfile = page === 'information' && !panel;
             // The panel can open with the default backdrop position.
           }
         };
-        window.addEventListener('pagereveal', restoreBackdrop);
+        window.addEventListener('pagereveal', (event) => {
+          restoreBackdrop();
+          const from = window.navigation?.activation?.from?.url;
+          if (from && isFullPage(new URL(from).pathname) && isFullPage(location.pathname)) {
+            event.viewTransition?.types?.add('page-fade');
+          }
+        });
         window.addEventListener('load', () => requestAnimationFrame(restoreBackdrop), { once: true });
       }
     </script>

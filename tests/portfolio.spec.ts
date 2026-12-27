@@ -170,7 +170,7 @@ test('Design opens from Work with self-hosted gallery media', async ({ page }) =
   await card.click();
   const drawer = page.getByRole('dialog', { name: '07 Design' });
   await expect(page).toHaveURL(/\/design\/?$/);
-  await expect(drawer.getByRole('link', { name: 'Wired', exact: true }))
+  await expect(drawer.getByRole('link', { name: 'WIRED', exact: true }))
     .toHaveAttribute('href', 'https://wired.com');
   await expect(drawer.locator('.rows .zoom img')).toHaveCount(12);
   await expect(drawer.locator('.rows video')).toHaveCount(5);
@@ -209,9 +209,9 @@ test('Color Baths opens from Experiments and closes back to its card', async ({ 
 
 test('the WIRED arcade gallery supports keyboard navigation and zoom', async ({ page }) => {
   await page.goto('/wired/');
-  const gallery = page.locator('figure').filter({ hasText: 'Julian Berman for Wired' });
+  const gallery = page.locator('figure').filter({ hasText: 'Julian Berman for WIRED' });
   const thumbnail = gallery.getByRole('link', { name: /Enlarge image:/ }).first();
-  await expect(gallery.locator('figcaption')).toContainText('Julian Berman for Wired');
+  await expect(gallery.locator('figcaption')).toContainText('Julian Berman for WIRED');
   await thumbnail.focus();
   await page.keyboard.press('Enter');
 
@@ -233,7 +233,7 @@ test('the WIRED arcade gallery supports keyboard navigation and zoom', async ({ 
 
 test('the WIRED viewer takes focus after a click or tap and restores it on close', async ({ page, hasTouch }) => {
   await page.goto('/wired/');
-  const gallery = page.locator('figure').filter({ hasText: 'Julian Berman for Wired' });
+  const gallery = page.locator('figure').filter({ hasText: 'Julian Berman for WIRED' });
   const thumbnail = gallery.getByRole('link', { name: /Enlarge image:/ }).nth(1);
   if (hasTouch) await thumbnail.tap();
   else await thumbnail.click();

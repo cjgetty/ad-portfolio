@@ -26,11 +26,11 @@ The Latin WOFF2 subsets in `src/assets/fonts` derive from the full Inter and Sou
 
 ## Edit the portfolio
 
-- `src/content/projects/` contains one MDX file per project. The fields between the opening and closing `---` lines hold the route, list position, title, client, SEO description, year, cover, and gallery details. Add concise descriptions for cover and gallery images; blank descriptions fail content validation. The writing below those fields is ordinary Markdown.
+- `src/content/projects/` contains one MDX file per project. The fields between the opening and closing `---` lines hold the route, list position, title, client, SEO description, year, cover, and gallery details. Add concise descriptions for cover and gallery images; blank descriptions fail content validation. Use the optional `socialCover` field for a 1200 × 630 px crop when the cover doesn’t suit link previews. The writing below those fields is ordinary Markdown.
 - Work lives at `/`. Set `section: experiments` on an MDX entry to list it at `/experiments/` and open its drawer under `/experiments/<slug>/`. Project order is unique within each section.
 - Use Markdown headings such as `## Overview`, `## My Role`, `## Creative Approach`, and `## Outcome` as copy becomes available. Optional `role`, `scope`, `deliverables`, `process`, and `credits` fields support expanded case studies. Keep each statement or credit tied to the original portfolio or owner-approved material.
 - `src/content/site/information.mdx` holds the bio and contact links. Photography lives in `src/content/images/`.
-- Every project has a credits block with client, role, and year. Add collaborators to its MDX frontmatter using `credits` entries with a `role` and a list of `names`. Use `creditSource` with a `label` and `href`, or a list of those entries for multiple sources. Existing gallery bylines are also shown in the credits block.
+- Every project has a credits block with client, role, and year. Add collaborators to its MDX frontmatter using `credits` entries with a `role` and a list of `names`. Existing gallery bylines are also shown in the credits block.
 - `src/styles/site.css` holds the type, spacing, and color tokens. `src/components/` and `src/layouts/` hold the shared presentation.
 - The original grid is the backdrop on project and Information routes. Every panel has a normal link and a static URL, so links and direct navigation still work without JavaScript. Small browser scripts handle keyboard focus, Escape, slideshow controls, and Brooklyn time.
 
