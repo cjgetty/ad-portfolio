@@ -8,9 +8,9 @@ if (!information) throw new Error('Information content is missing');
 ---
 <SiteLayout
   title="Art Director and Photo Editor"
-  description="New York-based art director and photo editor Cameron Getty is a Photo Art Director at Airbnb and previously worked across editorial visuals at WIRED."
-  socialImage={information.data.portrait}
-  socialImageAlt={information.data.portraitAlt}
+  description="New York-based art director and photo editor Cameron Getty was most recently a Photo Art Director at Airbnb, after three years on the photo desk at WIRED."
+  socialImage={information.data.socialPortrait}
+  socialImageAlt={information.data.socialPortraitAlt}
   page="information">
   <InformationContent slot="page" information={information} />
 </SiteLayout>

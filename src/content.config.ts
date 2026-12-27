@@ -58,6 +58,7 @@ const projects = defineCollection({
       deliverables: z.array(z.string()).optional(),
       cover: image(),
       coverAlt: z.string().trim().min(1),
+      socialCover: image().optional(),
       coverVideo: z.string().regex(mediaPath).optional(),
       tagline: z.array(z.union([
         z.string(),
@@ -77,10 +78,6 @@ const projects = defineCollection({
         role: z.string().trim().min(1),
         names: z.array(z.string().trim().min(1)).min(1),
       })).optional(),
-      creditSource: z.union([
-        z.object({ label: z.string(), href: z.url() }),
-        z.array(z.object({ label: z.string(), href: z.url() })),
-      ]).optional(),
     });
   },
 });
@@ -91,6 +88,8 @@ const site = defineCollection({
     title: z.string(),
     portrait: image(),
     portraitAlt: z.string().trim().min(1),
+    socialPortrait: image(),
+    socialPortraitAlt: z.string().trim().min(1),
   }),
 });
 

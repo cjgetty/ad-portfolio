@@ -33,7 +33,7 @@ const siteUrl = Astro.site ?? new URL('https://camerongetty.com');
 const canonicalPath = panel === 'colophon' ? '/colophon/'
   : Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalUrl = new URL(canonicalPath, siteUrl);
-const socialImageSource = socialImage ?? projects[0]?.data.cover;
+const socialImageSource = socialImage ?? projects[0]?.data.socialCover ?? projects[0]?.data.cover;
 const socialImageOutput = socialImageSource
   ? await getImage({ src: socialImageSource, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })
   : undefined;

@@ -32,7 +32,7 @@ const returnTo = projectIndexHref(data.section) + '#work-' + data.order;
 <SiteLayout
   title={title}
   description={data.description}
-  socialImage={data.cover}
+  socialImage={data.socialCover ?? data.cover}
   socialImageAlt={data.coverAlt}
   panel="project"
   deferBackdropCovers={data.slug === 'how-to' || data.slug === 'guest-favorites'}
