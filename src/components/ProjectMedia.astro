@@ -48,7 +48,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
     {playbackFeedback && <VideoFeedback src={item.src} />}
     <noscript><a class="video-fallback" href={item.src} aria-label={`Open video: ${item.title}`}>Open video</a></noscript>
     {item.enlarge && <>
-      <button type="button" class="enlarge" aria-label={`Enlarge video: ${item.title}`} hidden>▶</button>
+      <button type="button" class="enlarge" aria-label={`Enlarge video: ${item.title}`} hidden><svg class="play-icon" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12Z" /></svg></button>
       <dialog aria-label={item.title}>
         <button type="button" class="close" aria-label="Close enlarged video">×</button>
         <video controls playsinline muted={item.muted} data-poster={enlargedPoster?.src} width={item.width} height={item.height}
@@ -67,7 +67,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
       data-title={item.title} aria-label={`Play ${item.title}`}>
       <Image src={item.poster} alt="" widths={[320, 480, 640, 960, 1280]} sizes={sizes} format="webp"
         loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'low'} decoding="async" />
-      <span aria-hidden="true">▶</span>
+      <span aria-hidden="true"><svg class="play-icon" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12Z" /></svg></span>
     </a>
   </div>
 )}
@@ -182,6 +182,7 @@ const enlargedPoster = item.kind === 'video' && item.enlarge && posterSource
     position: absolute; border: 0; background: rgb(0 0 0 / 60%); color: white;
     border-radius: 50%; width: 2rem; height: 2rem; cursor: pointer;
   }
+  .play-icon { display: block; width: .75rem; height: .9rem; margin-inline: auto; fill: currentColor; }
   .enlarge { top: 50%; left: 50%; transform: translate(-50%, -50%); }
   .close { z-index: 1; top: .5rem; right: .5rem; }
   .enlarge:focus-visible, .close:focus-visible {

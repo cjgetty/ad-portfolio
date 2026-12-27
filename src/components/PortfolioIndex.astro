@@ -19,6 +19,7 @@ const columns = [
 ];
 ---
   <main class="work-grid" aria-label={experimentIndex ? 'Experiments' : 'Selected projects'}>
+    {experimentIndex && !covered && <h1 class="sr-only">Experiments</h1>}
     {!experimentIndex && (
       <p class="home-intro">
         Photo art director and editor in Brooklyn. Campaigns for Airbnb, editorial for WIRED.
@@ -51,6 +52,10 @@ const columns = [
   </main>
 
 <style>
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
   .home-intro { grid-column: 1 / -1; max-width: 53ch; margin: 0; line-height: var(--prose-leading); }
   .home-intro a { text-decoration: underline; }
   @media (max-width: 700px) {

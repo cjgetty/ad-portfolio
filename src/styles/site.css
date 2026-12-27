@@ -164,6 +164,7 @@ h1 { font-weight: 400; }
 @keyframes drawer-out { to { transform: translateX(calc(100% + 24px)); } }
 @keyframes backdrop-in { from { opacity: 0; } }
 @keyframes backdrop-out { to { opacity: 0; } }
+@keyframes page-fade-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
@@ -177,6 +178,17 @@ h1 { font-weight: 400; }
 ::view-transition-new(portfolio-veil) { animation: none; }
 ::view-transition-old(root),
 ::view-transition-old(portfolio-veil):not(:only-child) { display: none; }
+
+/* Keep the outgoing page visible beneath the fade to avoid a blank frame. */
+:root:active-view-transition-type(page-fade)::view-transition-old(root) {
+  display: block;
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root:active-view-transition-type(page-fade)::view-transition-new(root) {
+  animation: page-fade-in 160ms ease-out both;
+  mix-blend-mode: normal;
+}
 
 ::view-transition-old(portfolio-panel),
 ::view-transition-new(portfolio-panel) { animation-duration: 180ms; }
@@ -217,7 +229,7 @@ h1 { font-weight: 400; }
   font: italic 300 var(--quote)/var(--leading) var(--display);
 }
 .tagline span { display: block; }
-.tagline :lang(ja) { font-family: Georgia, serif; }
+.tagline :lang(ja) { font-family: Georgia, serif; font-style: normal; word-break: keep-all; }
 .project-content[data-project="airbnb-japan-tv"] { --tagline-space: 17rem; }
 .project-content[data-project="don't-just-see-a-place"] { --tagline-space: 12.25rem; }
 .project-content[data-project="guest-favorites"] { --tagline-space: 9.5rem; }
@@ -287,6 +299,8 @@ h1 { font-weight: 400; }
     min-block-size: var(--mobile-tagline-space, 22.5rem);
     padding-block: 2.5rem 5rem;
   }
+  /* Fit the eight characters before the comma on one line. */
+  .tagline :lang(ja) { font-size: .88em; }
   .project-content[data-project="airbnb-japan-tv"] { --mobile-tagline-space: 36.25rem; }
   .project-content[data-project="airbnb-japan-tv"] .tagline > span:nth-child(2) {
     max-inline-size: 7.3em;
