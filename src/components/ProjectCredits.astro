@@ -6,14 +6,14 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { client, role, year, section, credits = [], galleries } = project.data;
+const { client, role, contribution, year, section, credits = [], galleries } = project.data;
 const galleryBylines = [...new Set(galleries.flatMap(({ credit }) => credit ? [credit.byline] : []))];
 ---
 
 <section class="project-credits" aria-label="Project credits">
   <dl>
     {client && <div><dt>{section === 'experiments' ? 'Project' : 'Company'}</dt><dd>{client}</dd></div>}
-    {role && <div><dt>Role</dt><dd>{role}</dd></div>}
+    {role && <div><dt>Role</dt><dd>{role}</dd>{contribution && <dd class="contribution">{contribution}</dd>}</div>}
     {credits.map((credit) => (
       <div><dt>{credit.role}</dt><dd>{credit.names.join(', ')}</dd></div>
     ))}
@@ -35,6 +35,7 @@ const galleryBylines = [...new Set(galleries.flatMap(({ credit }) => credit ? [c
     text-transform: uppercase;
   }
   dd { margin: 0; font-weight: 650; }
+  .contribution { margin-top: .35rem; font-weight: 400; line-height: var(--prose-leading); }
   @media (max-width: 700px) {
     dl { gap: 1rem; }
     dt { font-size: .75rem; }
